@@ -1,0 +1,7 @@
+pillow
+numpy
+faster-whisper
+kokoro-onnx
+soundfile
+# optional, for German/Dutch/Polish/Russian voices:
+# piper-tts
