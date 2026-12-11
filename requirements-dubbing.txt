@@ -5,3 +5,5 @@ kokoro-onnx
 soundfile
 # optional, for German/Dutch/Polish/Russian voices:
 # piper-tts
+# Indonesian narration for the NemesisAjax video (scripts/make_audio.py):
+edge-tts

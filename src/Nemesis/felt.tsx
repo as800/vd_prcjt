@@ -6,9 +6,21 @@ import { loadFont } from "@remotion/fonts";
 // works offline. loadFont() holds the render until each file is ready.
 export const titleFont = "Fredoka";
 export const bodyFont = "Patrick Hand";
-loadFont({ family: titleFont, url: staticFile("fonts/fredoka-latin-600-normal.woff2"), weight: "600" });
-loadFont({ family: titleFont, url: staticFile("fonts/fredoka-latin-700-normal.woff2"), weight: "700" });
-loadFont({ family: bodyFont, url: staticFile("fonts/patrick-hand-latin-400-normal.woff2"), weight: "400" });
+loadFont({
+  family: titleFont,
+  url: staticFile("fonts/fredoka-latin-600-normal.woff2"),
+  weight: "600",
+});
+loadFont({
+  family: titleFont,
+  url: staticFile("fonts/fredoka-latin-700-normal.woff2"),
+  weight: "700",
+});
+loadFont({
+  family: bodyFont,
+  url: staticFile("fonts/patrick-hand-latin-400-normal.woff2"),
+  weight: "400",
+});
 
 /**
  * SVG filter definitions that give flat shapes a felt look:

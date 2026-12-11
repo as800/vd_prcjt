@@ -22,11 +22,16 @@ export const Caption: React.FC<{
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
-        translate: interpolate(frame - delay, [0, 0.8 * fps], ["0px 40px", "0px 0px"], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: Easing.bezier(0.16, 1, 0.3, 1),
-        }),
+        translate: interpolate(
+          frame - delay,
+          [0, 0.8 * fps],
+          ["0px 40px", "0px 0px"],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.bezier(0.16, 1, 0.3, 1),
+          },
+        ),
       }}
     >
       <div

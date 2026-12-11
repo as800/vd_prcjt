@@ -12,7 +12,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="NemesisAjax"
         component={NemesisAjax}
-        durationInFrames={1785}
+        durationInFrames={2235}
         fps={30}
         width={1920}
         height={1080}
