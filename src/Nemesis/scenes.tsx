@@ -26,22 +26,49 @@ import {
   ellipse,
   star,
   titleFont,
+  useVertical,
   useWobble,
 } from "./felt";
 
-const Stage: React.FC<{ readonly children: React.ReactNode }> = ({
-  children,
-}) => (
-  <svg
-    width={1920}
-    height={1080}
-    viewBox="0 0 1920 1080"
-    style={{ position: "absolute" }}
-  >
-    <FeltDefs />
-    {children}
-  </svg>
-);
+/**
+ * The stage is drawn in 1920x1080 coordinates. In 16:9 the whole stage is shown.
+ * In 9:16 a 1080x1920 camera window is shown instead, centred on camX/camY,
+ * so each scene can pan to whoever is speaking.
+ */
+const Stage: React.FC<{
+  readonly children: React.ReactNode;
+  readonly camX?: number;
+  readonly camY?: number;
+}> = ({ children, camX = 960, camY }) => {
+  const vertical = useVertical();
+  // 9:16: sky above, characters in the lower half, under the caption.
+  const y = camY ?? 400;
+  const { width, height } = useVideoConfig();
+  const x = Math.min(1380, Math.max(540, camX));
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={vertical ? `${x - 540} ${y - 960} 1080 1920` : "0 0 1920 1080"}
+      style={{ position: "absolute" }}
+    >
+      <FeltDefs />
+      {children}
+    </svg>
+  );
+};
+
+/* Stars above the 16:9 frame: only seen in the taller 9:16 camera. */
+const HIGH_STARS: [number, number, number][] = [
+  [200, -250, 22],
+  [520, -120, 18],
+  [820, -330, 26],
+  [1150, -200, 20],
+  [1450, -300, 24],
+  [1750, -150, 18],
+  [650, -30, 14],
+  [1300, -60, 16],
+];
 
 const Twinkle: React.FC<{
   readonly x: number;
@@ -77,10 +104,14 @@ const STARS: [number, number, number][] = [
 export const TitleScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vertical = useVertical();
   return (
     <AbsoluteFill>
-      <Stage>
+      <Stage camX={1100}>
         <FeltBoard color="#1f2a52" />
+        {HIGH_STARS.map(([x, y, r], i) => (
+          <Twinkle key={`h${i}`} x={x} y={y} r={r} seed={260 + i} />
+        ))}
         <Felt d={ellipse(1560, 260, 120, 120)} fill="#f1e3b5" seed={3} />
         <Felt
           d={ellipse(1600, 230, 26, 20)}
@@ -92,18 +123,24 @@ export const TitleScene: React.FC = () => {
           <Twinkle key={i} x={x} y={y} r={r} seed={200 + i} />
         ))}
         <Felt
-          d="M -20 1080 L -20 880 Q 300 800 620 880 Q 960 960 1300 860 Q 1620 780 1940 870 L 1940 1080 Z"
+          d="M -20 2600 L -20 880 Q 300 800 620 880 Q 960 960 1300 860 Q 1620 780 1940 870 L 1940 2600 Z"
           fill="#2f3d6e"
           seed={5}
           inset={0.97}
         />
       </Stage>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+      <AbsoluteFill
+        style={{
+          justifyContent: vertical ? "flex-start" : "center",
+          alignItems: "center",
+          paddingTop: vertical ? 380 : 0,
+        }}
+      >
         <div
           style={{
             fontFamily: titleFont,
             fontWeight: 700,
-            fontSize: 200,
+            fontSize: vertical ? 170 : 200,
             color: "#f3e6c8",
             letterSpacing: 12,
             textShadow: "8px 10px 0 rgba(0,0,0,0.35)",
@@ -125,7 +162,7 @@ export const TitleScene: React.FC = () => {
           style={{
             fontFamily: titleFont,
             fontWeight: 600,
-            fontSize: 84,
+            fontSize: vertical ? 70 : 84,
             color: "#e8b8a0",
             marginTop: 10,
             opacity: interpolate(frame, [1 * fps, 1.6 * fps], [0, 1], {
@@ -175,6 +212,9 @@ export const NemesisScene: React.FC = () => {
     <AbsoluteFill>
       <Stage>
         <FeltBoard color="#4b3a6b" />
+        {HIGH_STARS.map(([x, y, r], i) => (
+          <Twinkle key={`h${i}`} x={x} y={y} r={r} seed={260 + i} />
+        ))}
         <Felt
           d={ellipse(960, 380, 520, 300)}
           fill="#5c4a80"
@@ -185,7 +225,7 @@ export const NemesisScene: React.FC = () => {
           <Twinkle key={i} x={x} y={y} r={r * 0.8} seed={220 + i} />
         ))}
         <Felt
-          d="M -20 1080 L -20 860 Q 960 800 1940 860 L 1940 1080 Z"
+          d="M -20 2600 L -20 860 Q 960 800 1940 860 L 1940 2600 Z"
           fill="#3a2c55"
           seed={7}
           inset={0.97}
@@ -200,8 +240,7 @@ export const NemesisScene: React.FC = () => {
         </g>
       </Stage>
       <Caption delay={0.5 * fps}>
-        Nemesis, dewi pembalasan, menghukum <b>hubris</b>:
-        <br />
+        Nemesis, dewi pembalasan, menghukum <b>hubris</b>: <br />
         kesombongan manusia yang menantang para dewa.
       </Caption>
       <Audio
@@ -230,7 +269,13 @@ export const AjaxScene: React.FC = () => {
   });
   return (
     <AbsoluteFill>
-      <Stage>
+      <Stage
+        camX={interpolate(frame, [0, 1.4 * fps], [540, 760], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.bezier(0.16, 1, 0.3, 1),
+        })}
+      >
         <FeltBoard color="#d9774a" />
         <Felt
           d={ellipse(1500, 330, 150, 150)}
@@ -264,7 +309,7 @@ export const AjaxScene: React.FC = () => {
           <Flame seed={306} />
         </g>
         <Felt
-          d="M -20 1080 L -20 850 Q 960 820 1940 860 L 1940 1080 Z"
+          d="M -20 2600 L -20 850 Q 960 820 1940 860 L 1940 2600 Z"
           fill="#7a4a2e"
           seed={11}
           inset={0.97}
@@ -285,8 +330,7 @@ export const AjaxScene: React.FC = () => {
         from={0.8 * fps}
       />
       <Caption delay={0.6 * fps}>
-        Ajax dari Lokris, pejuang hebat di Perang Troya,
-        <br />
+        Ajax dari Lokris, pejuang hebat di Perang Troya, <br />
         punya satu kelemahan: hatinya penuh kesombongan.
       </Caption>
     </AbsoluteFill>
@@ -299,7 +343,13 @@ export const TempleScene: React.FC = () => {
   const { fps } = useVideoConfig();
   return (
     <AbsoluteFill>
-      <Stage>
+      <Stage
+        camX={interpolate(frame, [0.5 * fps, 3 * fps], [1380, 900], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        })}
+      >
         <FeltBoard color="#6f8fb0" />
         {/* Temple */}
         <Felt
@@ -358,7 +408,7 @@ export const TempleScene: React.FC = () => {
           seed={23}
         />
         <Felt
-          d="M -20 1080 L -20 870 L 1940 870 L 1940 1080 Z"
+          d="M -20 2600 L -20 870 L 1940 870 L 1940 2600 Z"
           fill="#4d6b88"
           seed={24}
           inset={0.97}
@@ -376,15 +426,14 @@ export const TempleScene: React.FC = () => {
           />
         </g>
       </Stage>
-      <Speech x={90} y={90} delay={4.8 * fps} color="#d6ecd2">
+      <Speech x={90} y={90} vx={60} vy={560} delay={4.8 * fps} color="#d6ecd2">
         “Ajax, hormati kuil Athena!”
       </Speech>
-      <Speech x={620} y={250} delay={7 * fps}>
+      <Speech x={620} y={250} vx={330} vy={700} delay={7 * fps}>
         “Aku tak takut pada dewa!”
       </Speech>
       <Caption delay={0.3 * fps}>
-        Saat Troya jatuh, Ajax menodai kuil Athena.
-        <br />
+        Saat Troya jatuh, Ajax menodai kuil Athena. <br />
         Ia diperingatkan, tapi tak peduli.
       </Caption>
       <Audio
@@ -427,7 +476,13 @@ export const StormScene: React.FC = () => {
   const tilt = (o: number) => Math.sin((frame + o) / 12) * 9;
   return (
     <AbsoluteFill>
-      <Stage>
+      <Stage
+        camX={interpolate(frame, [2.5 * fps, 4.2 * fps], [700, 1250], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        })}
+      >
         <FeltBoard color="#22304a" />
         <Felt
           d="M 100 160 C 100 60 300 40 340 120 C 400 40 600 60 600 160 C 700 170 700 260 600 260 L 120 260 C 20 260 20 170 100 160 Z"
@@ -452,9 +507,9 @@ export const StormScene: React.FC = () => {
           </g>
         ) : null}
         {/* Rain */}
-        {new Array(40).fill(0).map((_, i) => {
-          const x = (i * 157) % 1960;
-          const y = ((i * 89 + frame * 28) % 1200) - 100;
+        {new Array(80).fill(0).map((_, i) => {
+          const x = ((i * 157) % 1960) + (i % 2) * 40;
+          const y = ((i * 89 + frame * 28) % 2600) - 800;
           return (
             <line
               key={i}
@@ -481,10 +536,10 @@ export const StormScene: React.FC = () => {
         <Sea y={850} color="#22496a" phase={-frame * 9} amp={45} seed={72} />
         <Sea y={960} color="#1b3a57" phase={frame * 12} amp={35} seed={73} />
         <rect
-          x={0}
-          y={0}
-          width={1920}
-          height={1080}
+          x={-600}
+          y={-1200}
+          width={3120}
+          height={4000}
           fill="#ffffff"
           opacity={Math.max(flashA, flashB)}
         />
@@ -529,8 +584,7 @@ export const StormScene: React.FC = () => {
         from={1.8 * fps}
       />
       <Caption delay={1.6 * fps}>
-        Athena murka. Dalam perjalanan pulang,
-        <br />
+        Athena murka. Dalam perjalanan pulang, <br />
         badai dahsyat menghancurkan kapal-kapalnya.
       </Caption>
     </AbsoluteFill>
@@ -568,7 +622,7 @@ export const RockScene: React.FC = () => {
         <Sea y={880} color="#22496a" phase={-frame * 4} amp={30} seed={75} />
         <Sea y={980} color="#1b3a57" phase={frame * 5} amp={25} seed={76} />
       </Stage>
-      <Speech x={1080} y={250} delay={7.2 * fps}>
+      <Speech x={1080} y={250} vx={470} vy={700} delay={7.2 * fps}>
         “Aku selamat, walau para dewa menentangku!”
       </Speech>
       <Audio
@@ -588,8 +642,7 @@ export const RockScene: React.FC = () => {
         from={7.2 * fps}
       />
       <Caption delay={0.3 * fps}>
-        Poseidon menyelamatkannya ke sebuah batu karang.
-        <br />
+        Poseidon menyelamatkannya ke sebuah batu karang. <br />
         Tapi Ajax justru membual.
       </Caption>
     </AbsoluteFill>
@@ -659,10 +712,10 @@ export const TridentScene: React.FC = () => {
         <Sea y={880} color="#22496a" phase={-frame * 4} amp={30} seed={75} />
         <Sea y={980} color="#1b3a57" phase={frame * 5} amp={25} seed={76} />
         <rect
-          x={0}
-          y={0}
-          width={1920}
-          height={1080}
+          x={-600}
+          y={-1200}
+          width={3120}
+          height={4000}
           fill="#fff6d0"
           opacity={interpolate(frame, [hit, hit + 3, hit + 14], [0, 0.9, 0], {
             extrapolateLeft: "clamp",
@@ -670,7 +723,14 @@ export const TridentScene: React.FC = () => {
           })}
         />
       </Stage>
-      <Speech x={1180} y={120} delay={0.4 * fps} color="#cfe3f5">
+      <Speech
+        x={1180}
+        y={120}
+        vx={440}
+        vy={560}
+        delay={0.4 * fps}
+        color="#cfe3f5"
+      >
         “Kau menantang para dewa?”
       </Speech>
       <Audio
@@ -710,8 +770,7 @@ export const TridentScene: React.FC = () => {
         from={5.6 * fps}
       />
       <Caption delay={hit + 2.2 * fps}>
-        Poseidon membelah batu itu dengan trisulanya,
-        <br />
+        Poseidon membelah batu itu dengan trisulanya, <br />
         dan Ajax tenggelam ditelan laut.
       </Caption>
     </AbsoluteFill>
@@ -722,13 +781,21 @@ export const TridentScene: React.FC = () => {
 export const MoralScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vertical = useVertical();
   return (
     <AbsoluteFill>
       <Stage>
         <FeltBoard color="#3e2f5c" />
+
         {STARS.map(([x, y, r], i) => (
           <Twinkle key={i} x={x} y={y * 0.6} r={r * 0.7} seed={240 + i} />
         ))}
+        <Felt
+          d="M -20 2600 L -20 1040 Q 960 990 1940 1040 L 1940 2600 Z"
+          fill="#30244a"
+          seed={8}
+          inset={0.99}
+        />
         <g transform="translate(960, 1050) scale(0.9)">
           <Nemesis
             tilt={interpolate(frame, [0, 2 * fps], [-18, 0], {
@@ -740,12 +807,14 @@ export const MoralScene: React.FC = () => {
           />
         </g>
       </Stage>
-      <AbsoluteFill style={{ alignItems: "center", paddingTop: 110 }}>
+      <AbsoluteFill
+        style={{ alignItems: "center", paddingTop: vertical ? 420 : 110 }}
+      >
         <div
           style={{
             fontFamily: titleFont,
             fontWeight: 700,
-            fontSize: 92,
+            fontSize: vertical ? 76 : 92,
             color: "#f3e6c8",
             textAlign: "center",
             lineHeight: 1.1,
@@ -756,15 +825,14 @@ export const MoralScene: React.FC = () => {
             }),
           }}
         >
-          Kesombongan selalu
-          <br />
+          Kesombongan selalu <br />
           menemukan balasannya.
         </div>
         <div
           style={{
             fontFamily: titleFont,
             fontWeight: 600,
-            fontSize: 44,
+            fontSize: vertical ? 40 : 44,
             color: "#e8b8a0",
             marginTop: 24,
             opacity: interpolate(frame, [1.6 * fps, 2.2 * fps], [0, 1], {

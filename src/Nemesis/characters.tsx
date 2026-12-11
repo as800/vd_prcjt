@@ -454,7 +454,7 @@ export const Sea: React.FC<{
     d += ` Q ${sx + w * 1.5} ${y + amp} ${sx + w * 2} ${y}`;
     x += w;
   }
-  d += ` L 2300 1200 L -400 1200 Z`;
+  d += ` L 2300 2600 L -400 2600 Z`;
   return <Felt d={d} fill={color} seed={seed} inset={0.98} />;
 };
 

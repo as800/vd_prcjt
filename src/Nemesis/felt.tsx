@@ -1,5 +1,5 @@
 import React from "react";
-import { staticFile, useCurrentFrame } from "remotion";
+import { staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 
 // Fonts are bundled in public/fonts (SIL Open Font License), so rendering
@@ -160,13 +160,19 @@ export const Felt: React.FC<FeltProps> = ({
   );
 };
 
-/** Full-frame felt board background. */
+/** True when the composition is portrait (9:16), e.g. for TikTok. */
+export const useVertical = () => {
+  const { width, height } = useVideoConfig();
+  return height > width;
+};
+
+/** Felt board background, oversized so a 9:16 camera never sees its edge. */
 export const FeltBoard: React.FC<{ readonly color: string }> = ({ color }) => (
   <rect
-    x={0}
-    y={0}
-    width={1920}
-    height={1080}
+    x={-600}
+    y={-1200}
+    width={3120}
+    height={4000}
     fill={color}
     filter="url(#feltBoard)"
   />

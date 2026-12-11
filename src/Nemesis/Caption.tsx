@@ -1,6 +1,6 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { bodyFont } from "./felt";
+import { bodyFont, useVertical } from "./felt";
 
 /** A cream felt strip with running stitches, holding the narration. */
 export const Caption: React.FC<{
@@ -9,13 +9,17 @@ export const Caption: React.FC<{
 }> = ({ children, delay = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vertical = useVertical();
   return (
     <div
+      className={vertical ? "caption-vertical" : undefined}
       style={{
         position: "absolute",
-        left: 160,
-        right: 160,
-        bottom: 70,
+        // In 9:16 keep clear of TikTok's bottom text and right-hand buttons.
+        left: vertical ? 70 : 160,
+        right: vertical ? 150 : 160,
+        // 9:16: in the open sky near the top, below TikTok's header.
+        ...(vertical ? { top: 230 } : { bottom: 70 }),
         display: "flex",
         justifyContent: "center",
         opacity: interpolate(frame - delay, [0, 0.6 * fps], [0, 1], {
@@ -25,7 +29,7 @@ export const Caption: React.FC<{
         translate: interpolate(
           frame - delay,
           [0, 0.8 * fps],
-          ["0px 40px", "0px 0px"],
+          [vertical ? "0px -40px" : "0px 40px", "0px 0px"],
           {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -43,12 +47,16 @@ export const Caption: React.FC<{
           outline: "4px dashed rgba(140,90,50,0.55)",
           outlineOffset: -16,
           fontFamily: bodyFont,
-          fontSize: 50,
+          fontSize: vertical ? 52 : 50,
           lineHeight: 1.25,
           color: "#3a2414",
           textAlign: "center",
         }}
       >
+        {/* Line breaks are written for 16:9; let 9:16 wrap naturally. */}
+        {vertical ? (
+          <style>{".caption-vertical br{display:none}"}</style>
+        ) : null}
         {children}
       </div>
     </div>
@@ -60,18 +68,22 @@ export const Speech: React.FC<{
   readonly children: React.ReactNode;
   readonly x: number;
   readonly y: number;
+  /** Position in the 9:16 frame; defaults to x / y. */
+  readonly vx?: number;
+  readonly vy?: number;
   readonly delay?: number;
   readonly color?: string;
-}> = ({ children, x, y, delay = 0, color = "#ffffff" }) => {
+}> = ({ children, x, y, vx, vy, delay = 0, color = "#ffffff" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vertical = useVertical();
   return (
     <div
       style={{
         position: "absolute",
-        left: x,
-        top: y,
-        maxWidth: 620,
+        left: vertical ? (vx ?? x) : x,
+        top: vertical ? (vy ?? y) : y,
+        maxWidth: vertical ? 560 : 620,
         backgroundColor: color,
         borderRadius: 40,
         padding: "22px 38px",
