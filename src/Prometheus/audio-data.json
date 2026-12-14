@@ -1,0 +1,999 @@
+{
+ "durations": {
+  "mus_cold": 22.047,
+  "mus_end": 9.038,
+  "mus_finale": 24.033,
+  "mus_lament": 26.044,
+  "mus_olympus": 26.044,
+  "mus_stealth": 20.036,
+  "mus_tense": 20.036,
+  "mus_warm": 34.038,
+  "p1_close": 2.09,
+  "p1_s1": 10.371,
+  "p1_s2": 6.792,
+  "p1_s3a": 6.348,
+  "p1_s3b": 4.467,
+  "p1_s4": 8.464,
+  "p2_recap": 7.654,
+  "p2_s5": 8.673,
+  "p2_s6a": 4.65,
+  "p2_s6b": 7.602,
+  "p2_s7a": 7.314,
+  "p2_s7b": 7.889,
+  "p2_s8": 5.564,
+  "sfx_breath": 7.027,
+  "sfx_chains": 2.534,
+  "sfx_chime": 4.545,
+  "sfx_creak": 4.049,
+  "sfx_fire": 10.031,
+  "sfx_groan": 2.429,
+  "sfx_hiss": 8.046,
+  "sfx_ignite": 2.847,
+  "sfx_paper": 1.228,
+  "sfx_shimmer": 3.527,
+  "sfx_slowmo": 6.034,
+  "sfx_steps": 4.049,
+  "sfx_thump": 1.045,
+  "sfx_thunder": 5.042,
+  "sfx_thunder_low": 5.538,
+  "sfx_whoosh_up": 2.847,
+  "sfx_wind_mountain": 16.039,
+  "sfx_wind_soft": 14.028,
+  "sfx_wings": 6.034
+ },
+ "lines": {
+  "p1_s1": [
+   {
+    "text": "Di zaman awal,",
+    "s": 0.0,
+    "e": 1.444,
+    "words": [
+     {
+      "t": "Di",
+      "s": 0.0,
+      "e": 0.121
+     },
+     {
+      "t": "zaman",
+      "s": 0.121,
+      "e": 0.633
+     },
+     {
+      "t": "awal,",
+      "s": 0.633,
+      "e": 1.444
+     }
+    ]
+   },
+   {
+    "text": "manusia hidup dalam gelap dan dingin.",
+    "s": 1.794,
+    "e": 4.721,
+    "words": [
+     {
+      "t": "manusia",
+      "s": 1.794,
+      "e": 2.303
+     },
+     {
+      "t": "hidup",
+      "s": 2.303,
+      "e": 2.872
+     },
+     {
+      "t": "dalam",
+      "s": 2.872,
+      "e": 3.255
+     },
+     {
+      "t": "gelap",
+      "s": 3.255,
+      "e": 3.681
+     },
+     {
+      "t": "dan",
+      "s": 3.681,
+      "e": 4.036
+     },
+     {
+      "t": "dingin.",
+      "s": 4.036,
+      "e": 4.718
+     }
+    ]
+   },
+   {
+    "text": "Mereka tidak mengenal api,",
+    "s": 5.371,
+    "e": 7.382,
+    "words": [
+     {
+      "t": "Mereka",
+      "s": 5.371,
+      "e": 5.776
+     },
+     {
+      "t": "tidak",
+      "s": 5.776,
+      "e": 6.217
+     },
+     {
+      "t": "mengenal",
+      "s": 6.217,
+      "e": 6.671
+     },
+     {
+      "t": "api,",
+      "s": 6.671,
+      "e": 7.367
+     }
+    ]
+   },
+   {
+    "text": "dan malam terasa sangat panjang.",
+    "s": 7.782,
+    "e": 10.262,
+    "words": [
+     {
+      "t": "dan",
+      "s": 7.782,
+      "e": 7.972
+     },
+     {
+      "t": "malam",
+      "s": 7.972,
+      "e": 8.393
+     },
+     {
+      "t": "terasa",
+      "s": 8.394,
+      "e": 8.906
+     },
+     {
+      "t": "sangat",
+      "s": 8.906,
+      "e": 9.448
+     },
+     {
+      "t": "panjang.",
+      "s": 9.448,
+      "e": 10.262
+     }
+    ]
+   }
+  ],
+  "p1_s2": [
+   {
+    "text": "Di puncak Olympus,",
+    "s": 0.0,
+    "e": 1.757,
+    "words": [
+     {
+      "t": "Di",
+      "s": 0.0,
+      "e": 0.071
+     },
+     {
+      "t": "puncak",
+      "s": 0.071,
+      "e": 0.611
+     },
+     {
+      "t": "Olympus,",
+      "s": 0.611,
+      "e": 1.757
+     }
+    ]
+   },
+   {
+    "text": "para dewa menjaga api",
+    "s": 2.157,
+    "e": 4.246,
+    "words": [
+     {
+      "t": "para",
+      "s": 2.157,
+      "e": 2.4
+     },
+     {
+      "t": "dewa",
+      "s": 2.4,
+      "e": 2.84
+     },
+     {
+      "t": "menjaga",
+      "s": 2.84,
+      "e": 3.55
+     },
+     {
+      "t": "api",
+      "s": 3.55,
+      "e": 4.246
+     }
+    ]
+   },
+   {
+    "text": "untuk diri mereka sendiri.",
+    "s": 4.496,
+    "e": 6.67,
+    "words": [
+     {
+      "t": "untuk",
+      "s": 4.496,
+      "e": 4.901
+     },
+     {
+      "t": "diri",
+      "s": 4.901,
+      "e": 5.268
+     },
+     {
+      "t": "mereka",
+      "s": 5.268,
+      "e": 5.798
+     },
+     {
+      "t": "sendiri.",
+      "s": 5.798,
+      "e": 6.665
+     }
+    ]
+   }
+  ],
+  "p1_s3a": [
+   {
+    "text": "Prometheus melihat penderitaan manusia,",
+    "s": 0.0,
+    "e": 3.041,
+    "words": [
+     {
+      "t": "Prometheus",
+      "s": 0.0,
+      "e": 0.914
+     },
+     {
+      "t": "melihat",
+      "s": 0.914,
+      "e": 1.425
+     },
+     {
+      "t": "penderitaan",
+      "s": 1.425,
+      "e": 2.164
+     },
+     {
+      "t": "manusia,",
+      "s": 2.164,
+      "e": 3.041
+     }
+    ]
+   },
+   {
+    "text": "dan memutuskan untuk membantu mereka.",
+    "s": 3.391,
+    "e": 6.232,
+    "words": [
+     {
+      "t": "dan",
+      "s": 3.391,
+      "e": 3.571
+     },
+     {
+      "t": "memutuskan",
+      "s": 3.571,
+      "e": 4.409
+     },
+     {
+      "t": "untuk",
+      "s": 4.409,
+      "e": 4.921
+     },
+     {
+      "t": "membantu",
+      "s": 4.921,
+      "e": 5.503
+     },
+     {
+      "t": "mereka.",
+      "s": 5.503,
+      "e": 6.227
+     }
+    ]
+   }
+  ],
+  "p1_s3b": [
+   {
+    "text": "Ia mencuri api,",
+    "s": 0.0,
+    "e": 1.469,
+    "words": [
+     {
+      "t": "Ia",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "t": "mencuri",
+      "s": 0.2,
+      "e": 0.754
+     },
+     {
+      "t": "api,",
+      "s": 0.754,
+      "e": 1.464
+     }
+    ]
+   },
+   {
+    "text": "dan membawanya turun ke bumi.",
+    "s": 1.969,
+    "e": 4.342,
+    "words": [
+     {
+      "t": "dan",
+      "s": 1.969,
+      "e": 2.168
+     },
+     {
+      "t": "membawanya",
+      "s": 2.168,
+      "e": 2.906
+     },
+     {
+      "t": "turun",
+      "s": 2.906,
+      "e": 3.493
+     },
+     {
+      "t": "ke",
+      "s": 3.493,
+      "e": 3.659
+     },
+     {
+      "t": "bumi.",
+      "s": 3.659,
+      "e": 4.336
+     }
+    ]
+   }
+  ],
+  "p1_s4": [
+   {
+    "text": "Sejak saat itu,",
+    "s": 0.0,
+    "e": 1.497,
+    "words": [
+     {
+      "t": "Sejak",
+      "s": 0.0,
+      "e": 0.496
+     },
+     {
+      "t": "saat",
+      "s": 0.496,
+      "e": 0.88
+     },
+     {
+      "t": "itu,",
+      "s": 0.88,
+      "e": 1.497
+     }
+    ]
+   },
+   {
+    "text": "manusia bisa memasak,",
+    "s": 1.847,
+    "e": 3.678,
+    "words": [
+     {
+      "t": "manusia",
+      "s": 1.847,
+      "e": 2.474
+     },
+     {
+      "t": "bisa",
+      "s": 2.474,
+      "e": 2.986
+     },
+     {
+      "t": "memasak,",
+      "s": 2.986,
+      "e": 3.639
+     }
+    ]
+   },
+   {
+    "text": "menghangatkan tubuh,",
+    "s": 3.978,
+    "e": 5.517,
+    "words": [
+     {
+      "t": "menghangatkan",
+      "s": 3.978,
+      "e": 4.823
+     },
+     {
+      "t": "tubuh,",
+      "s": 4.823,
+      "e": 5.517
+     }
+    ]
+   },
+   {
+    "text": "dan bekerja hingga malam tiba.",
+    "s": 5.817,
+    "e": 8.353,
+    "words": [
+     {
+      "t": "dan",
+      "s": 5.817,
+      "e": 6.017
+     },
+     {
+      "t": "bekerja",
+      "s": 6.017,
+      "e": 6.627
+     },
+     {
+      "t": "hingga",
+      "s": 6.627,
+      "e": 7.18
+     },
+     {
+      "t": "malam",
+      "s": 7.18,
+      "e": 7.703
+     },
+     {
+      "t": "tiba.",
+      "s": 7.703,
+      "e": 8.353
+     }
+    ]
+   }
+  ],
+  "p1_close": [
+   {
+    "text": "Kita lanjut di part dua.",
+    "s": 0.0,
+    "e": 1.969,
+    "words": [
+     {
+      "t": "Kita",
+      "s": 0.0,
+      "e": 0.253
+     },
+     {
+      "t": "lanjut",
+      "s": 0.253,
+      "e": 0.797
+     },
+     {
+      "t": "di",
+      "s": 0.797,
+      "e": 0.973
+     },
+     {
+      "t": "part",
+      "s": 0.973,
+      "e": 1.395
+     },
+     {
+      "t": "dua.",
+      "s": 1.395,
+      "e": 1.969
+     }
+    ]
+   }
+  ],
+  "p2_recap": [
+   {
+    "text": "Sebelumnya,",
+    "s": 0.0,
+    "e": 1.03,
+    "words": [
+     {
+      "t": "Sebelumnya,",
+      "s": 0.0,
+      "e": 1.03
+     }
+    ]
+   },
+   {
+    "text": "Prometheus mencuri api dari Olympus,",
+    "s": 1.33,
+    "e": 4.614,
+    "words": [
+     {
+      "t": "Prometheus",
+      "s": 1.33,
+      "e": 2.219
+     },
+     {
+      "t": "mencuri",
+      "s": 2.219,
+      "e": 2.674
+     },
+     {
+      "t": "api",
+      "s": 2.674,
+      "e": 3.2
+     },
+     {
+      "t": "dari",
+      "s": 3.2,
+      "e": 3.484
+     },
+     {
+      "t": "Olympus,",
+      "s": 3.484,
+      "e": 4.614
+     }
+    ]
+   },
+   {
+    "text": "dan memberikannya kepada manusia.",
+    "s": 4.864,
+    "e": 7.547,
+    "words": [
+     {
+      "t": "dan",
+      "s": 4.864,
+      "e": 5.049
+     },
+     {
+      "t": "memberikannya",
+      "s": 5.049,
+      "e": 5.902
+     },
+     {
+      "t": "kepada",
+      "s": 5.902,
+      "e": 6.555
+     },
+     {
+      "t": "manusia.",
+      "s": 6.555,
+      "e": 7.547
+     }
+    ]
+   }
+  ],
+  "p2_s5": [
+   {
+    "text": "Zeus mengetahui pencurian itu.",
+    "s": 0.0,
+    "e": 2.693,
+    "words": [
+     {
+      "t": "Zeus",
+      "s": 0.0,
+      "e": 0.472
+     },
+     {
+      "t": "mengetahui",
+      "s": 0.472,
+      "e": 1.237
+     },
+     {
+      "t": "pencurian",
+      "s": 1.237,
+      "e": 2.06
+     },
+     {
+      "t": "itu.",
+      "s": 2.061,
+      "e": 2.693
+     }
+    ]
+   },
+   {
+    "text": "Ia memerintahkan agar Prometheus",
+    "s": 3.243,
+    "e": 6.301,
+    "words": [
+     {
+      "t": "Ia",
+      "s": 3.243,
+      "e": 3.428
+     },
+     {
+      "t": "memerintahkan",
+      "s": 3.428,
+      "e": 4.366
+     },
+     {
+      "t": "agar",
+      "s": 4.366,
+      "e": 4.877
+     },
+     {
+      "t": "Prometheus",
+      "s": 4.877,
+      "e": 6.301
+     }
+    ]
+   },
+   {
+    "text": "dihukum seberat-beratnya.",
+    "s": 6.501,
+    "e": 8.557,
+    "words": [
+     {
+      "t": "dihukum",
+      "s": 6.501,
+      "e": 7.135
+     },
+     {
+      "t": "seberat-beratnya.",
+      "s": 7.135,
+      "e": 8.557
+     }
+    ]
+   }
+  ],
+  "p2_s6a": [
+   {
+    "text": "Setiap hari,",
+    "s": 0.0,
+    "e": 1.313,
+    "words": [
+     {
+      "t": "Setiap",
+      "s": 0.0,
+      "e": 0.581
+     },
+     {
+      "t": "hari,",
+      "s": 0.581,
+      "e": 1.306
+     }
+    ]
+   },
+   {
+    "text": "elang itu datang dan memakan hatinya.",
+    "s": 1.663,
+    "e": 4.532,
+    "words": [
+     {
+      "t": "elang",
+      "s": 1.663,
+      "e": 1.852
+     },
+     {
+      "t": "itu",
+      "s": 1.852,
+      "e": 2.221
+     },
+     {
+      "t": "datang",
+      "s": 2.221,
+      "e": 2.803
+     },
+     {
+      "t": "dan",
+      "s": 2.803,
+      "e": 3.045
+     },
+     {
+      "t": "memakan",
+      "s": 3.045,
+      "e": 3.641
+     },
+     {
+      "t": "hatinya.",
+      "s": 3.641,
+      "e": 4.532
+     }
+    ]
+   }
+  ],
+  "p2_s6b": [
+   {
+    "text": "Setiap malam,",
+    "s": 0.0,
+    "e": 1.329,
+    "words": [
+     {
+      "t": "Setiap",
+      "s": 0.0,
+      "e": 0.624
+     },
+     {
+      "t": "malam,",
+      "s": 0.624,
+      "e": 1.32
+     }
+    ]
+   },
+   {
+    "text": "hatinya tumbuh kembali,",
+    "s": 1.679,
+    "e": 3.63,
+    "words": [
+     {
+      "t": "hatinya",
+      "s": 1.679,
+      "e": 2.252
+     },
+     {
+      "t": "tumbuh",
+      "s": 2.252,
+      "e": 2.791
+     },
+     {
+      "t": "kembali,",
+      "s": 2.791,
+      "e": 3.629
+     }
+    ]
+   },
+   {
+    "text": "sehingga siksaan itu tidak pernah berakhir.",
+    "s": 4.03,
+    "e": 7.51,
+    "words": [
+     {
+      "t": "sehingga",
+      "s": 4.03,
+      "e": 4.636
+     },
+     {
+      "t": "siksaan",
+      "s": 4.636,
+      "e": 5.201
+     },
+     {
+      "t": "itu",
+      "s": 5.202,
+      "e": 5.722
+     },
+     {
+      "t": "tidak",
+      "s": 5.722,
+      "e": 6.213
+     },
+     {
+      "t": "pernah",
+      "s": 6.213,
+      "e": 6.704
+     },
+     {
+      "t": "berakhir.",
+      "s": 6.704,
+      "e": 7.51
+     }
+    ]
+   }
+  ],
+  "p2_s7a": [
+   {
+    "text": "Meski Prometheus menderita,",
+    "s": 0.0,
+    "e": 2.227,
+    "words": [
+     {
+      "t": "Meski",
+      "s": 0.0,
+      "e": 0.393
+     },
+     {
+      "t": "Prometheus",
+      "s": 0.393,
+      "e": 1.33
+     },
+     {
+      "t": "menderita,",
+      "s": 1.33,
+      "e": 2.211
+     }
+    ]
+   },
+   {
+    "text": "api yang ia berikan",
+    "s": 2.627,
+    "e": 4.403,
+    "words": [
+     {
+      "t": "api",
+      "s": 2.627,
+      "e": 3.014
+     },
+     {
+      "t": "yang",
+      "s": 3.014,
+      "e": 3.184
+     },
+     {
+      "t": "ia",
+      "s": 3.184,
+      "e": 3.596
+     },
+     {
+      "t": "berikan",
+      "s": 3.596,
+      "e": 4.403
+     }
+    ]
+   },
+   {
+    "text": "tetap menyala di hati manusia.",
+    "s": 4.603,
+    "e": 7.223,
+    "words": [
+     {
+      "t": "tetap",
+      "s": 4.603,
+      "e": 4.962
+     },
+     {
+      "t": "menyala",
+      "s": 4.962,
+      "e": 5.515
+     },
+     {
+      "t": "di",
+      "s": 5.515,
+      "e": 5.733
+     },
+     {
+      "t": "hati",
+      "s": 5.733,
+      "e": 6.256
+     },
+     {
+      "t": "manusia.",
+      "s": 6.256,
+      "e": 7.223
+     }
+    ]
+   }
+  ],
+  "p2_s7b": [
+   {
+    "text": "Bagi orang Yunani,",
+    "s": 0.0,
+    "e": 1.672,
+    "words": [
+     {
+      "t": "Bagi",
+      "s": 0.0,
+      "e": 0.383
+     },
+     {
+      "t": "orang",
+      "s": 0.383,
+      "e": 0.837
+     },
+     {
+      "t": "Yunani,",
+      "s": 0.837,
+      "e": 1.672
+     }
+    ]
+   },
+   {
+    "text": "kisah ini menjadi lambang pengorbanan,",
+    "s": 1.972,
+    "e": 4.777,
+    "words": [
+     {
+      "t": "kisah",
+      "s": 1.972,
+      "e": 2.261
+     },
+     {
+      "t": "ini",
+      "s": 2.261,
+      "e": 2.688
+     },
+     {
+      "t": "menjadi",
+      "s": 2.688,
+      "e": 3.156
+     },
+     {
+      "t": "lambang",
+      "s": 3.156,
+      "e": 3.724
+     },
+     {
+      "t": "pengorbanan,",
+      "s": 3.724,
+      "e": 4.777
+     }
+    ]
+   },
+   {
+    "text": "demi pengetahuan dan kemajuan.",
+    "s": 5.077,
+    "e": 7.776,
+    "words": [
+     {
+      "t": "demi",
+      "s": 5.077,
+      "e": 5.398
+     },
+     {
+      "t": "pengetahuan",
+      "s": 5.398,
+      "e": 6.325
+     },
+     {
+      "t": "dan",
+      "s": 6.325,
+      "e": 6.693
+     },
+     {
+      "t": "kemajuan.",
+      "s": 6.693,
+      "e": 7.766
+     }
+    ]
+   }
+  ],
+  "p2_s8": [
+   {
+    "text": "Dan begitulah,",
+    "s": 0.0,
+    "e": 1.35,
+    "words": [
+     {
+      "t": "Dan",
+      "s": 0.0,
+      "e": 0.257
+     },
+     {
+      "t": "begitulah,",
+      "s": 0.257,
+      "e": 1.329
+     }
+    ]
+   },
+   {
+    "text": "api pertama",
+    "s": 1.8,
+    "e": 3.152,
+    "words": [
+     {
+      "t": "api",
+      "s": 1.8,
+      "e": 2.127
+     },
+     {
+      "t": "pertama",
+      "s": 2.127,
+      "e": 3.152
+     }
+    ]
+   },
+   {
+    "text": "dibawa turun dari langit.",
+    "s": 3.402,
+    "e": 5.453,
+    "words": [
+     {
+      "t": "dibawa",
+      "s": 3.402,
+      "e": 3.801
+     },
+     {
+      "t": "turun",
+      "s": 3.801,
+      "e": 4.403
+     },
+     {
+      "t": "dari",
+      "s": 4.403,
+      "e": 4.835
+     },
+     {
+      "t": "langit.",
+      "s": 4.835,
+      "e": 5.421
+     }
+    ]
+   }
+  ]
+ }
+}

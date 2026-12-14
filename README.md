@@ -67,3 +67,17 @@ pip install -r requirements-dubbing.txt
 ```
 
 Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setup.py`.
+
+## Prometheus dan Api (Part 1 & Part 2, 9:16)
+
+Paper cut-out style, vertical 1080x1920 for YouTube Shorts and Instagram Reels.
+
+- `PrometheusPart1` (52 s): scenes 1-4, ends with "Kita lanjut Part 2".
+- `PrometheusPart2` (65 s): short recap, then scenes 5-8.
+
+```console
+python3 scripts/make_audio_prometheus.py   # narration (edge-tts), music and sound effects
+python3 scripts/make_paper_texture.py      # paper grain overlay
+npx remotion render PrometheusPart1 out/prometheus-part1.mp4
+npx remotion render PrometheusPart2 out/prometheus-part2.mp4
+```
