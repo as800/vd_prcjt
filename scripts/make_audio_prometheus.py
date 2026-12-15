@@ -1,7 +1,7 @@
 """Narration, music and sound effects for "Prometheus dan Api" (Part 1 and Part 2).
 
 Narration: Microsoft Edge TTS (id-ID-GadisNeural), needs network access to
-speech.platform.bing.com. Word timings come from the TTS word boundaries, so the
+speech.platform.bing.com. Names are respelled for the voice (SAY) so they sound Indonesian. Word timings come from the TTS word boundaries, so the
 captions can highlight each word as it is spoken.
 Music and sound effects are synthesised here with numpy; they need only numpy and ffmpeg.
 
@@ -27,54 +27,49 @@ SR = 44100
 rng = np.random.default_rng(11)
 
 VOICE = "id-ID-GadisNeural"
-# Warm and calm storyteller: slow, a little low-mid warmth, gentle compression, a small room.
-NARRATOR_RATE = "-12%"
-NARRATOR_PITCH = "-3Hz"
+# Warm and calm storyteller. Every line is spoken as one utterance, so the voice keeps its
+# natural sentence melody; the calm pace comes from a slightly slower rate and from extra
+# silence slipped into the pauses the voice already makes, never from chopping sentences.
+NARRATOR_RATE = "-4%"
+NARRATOR_PITCH = "+0Hz"
 NARRATOR_CHAIN = ("highpass=f=70,equalizer=f=190:t=q:w=1:g=3,equalizer=f=3000:t=q:w=1.5:g=1.5,"
                   "equalizer=f=7500:t=q:w=2:g=-2,"
                   "acompressor=threshold=-22dB:ratio=3:attack=6:release=180:makeup=2,"
                   "aecho=0.9:0.25:32|53:0.08|0.05")
 
-# id, [(phrase, pause after in s, optional rate override), ...]
+# How the names are spelled for the voice, so they sound the way they are said in
+# Indonesian. Captions keep the usual spelling.
+SAY = {"Prometheus": "Prometeus", "Zeus": "Zéus", "Olympus": "Olimpus"}
+
+# Extra silence (s) added where the voice already pauses (about 0.4 s at a comma and 0.9 s
+# after a sentence): a little after a comma, and more at a "|" beat, a storyteller's pause.
+PAUSE_SENTENCE = 0.0
+PAUSE_COMMA = 0.06
+PAUSE_BEAT = 0.32
+PAUSE_BEAT_SENTENCE = 0.12
+
+# id, text ("|" marks a beat), optional rate for the whole line
 LINES = [
     # ---- Part 1 ----
-    ("p1_s1", [("Di zaman awal,", 0.35, None),
-               ("manusia hidup dalam gelap dan dingin.", 0.65, None),
-               ("Mereka tidak mengenal api,", 0.4, None),
-               ("dan malam terasa sangat panjang.", 0, "-17%")]),
-    ("p1_s2", [("Di puncak Olympus,", 0.4, None),
-               ("para dewa menjaga api", 0.25, None),
-               ("untuk diri mereka sendiri.", 0, "-15%")]),
-    ("p1_s3a", [("Prometheus melihat penderitaan manusia,", 0.35, None),
-                ("dan memutuskan untuk membantu mereka.", 0, None)]),
-    ("p1_s3b", [("Ia mencuri api,", 0.5, None),
-                ("dan membawanya turun ke bumi.", 0, "-17%")]),
-    ("p1_s4", [("Sejak saat itu,", 0.35, None),
-               ("manusia bisa memasak,", 0.3, None),
-               ("menghangatkan tubuh,", 0.3, None),
-               ("dan bekerja hingga malam tiba.", 0, "-14%")]),
-    ("p1_close", [("Kita lanjut di part dua.", 0, "-8%")]),
+    ("p1_s1", "Di zaman awal, manusia hidup dalam gelap dan dingin. | "
+              "Mereka tidak mengenal api, dan malam terasa sangat panjang.", None),
+    ("p1_s2", "Di puncak Olympus, para dewa menjaga api untuk diri mereka sendiri.", None),
+    ("p1_s3a", "Prometheus melihat penderitaan manusia, | dan memutuskan untuk membantu mereka.", None),
+    ("p1_s3b", "Ia mencuri api, | dan membawanya turun ke bumi.", "-8%"),
+    ("p1_s4", "Sejak saat itu, manusia bisa memasak, menghangatkan tubuh, "
+              "dan bekerja hingga malam tiba.", None),
+    ("p1_tease", "Apa yang akan dilakukan Zeus ke Prometheus? | Apakah Zeus akan menghukumnya?", None),
+    ("p1_close", "Kita lanjut di part dua.", None),
     # ---- Part 2 ----
-    ("p2_recap", [("Sebelumnya,", 0.3, None),
-                  ("Prometheus mencuri api dari Olympus,", 0.25, None),
-                  ("dan memberikannya kepada manusia.", 0, None)]),
-    ("p2_s5", [("Zeus mengetahui pencurian itu.", 0.55, "-15%"),
-               ("Ia memerintahkan agar Prometheus", 0.2, None),
-               ("dihukum seberat-beratnya.", 0, "-17%")]),
-    ("p2_s6a", [("Setiap hari,", 0.35, None),
-                ("elang itu datang dan memakan hatinya.", 0, None)]),
-    ("p2_s6b", [("Setiap malam,", 0.35, None),
-                ("hatinya tumbuh kembali,", 0.4, None),
-                ("sehingga siksaan itu tidak pernah berakhir.", 0, "-16%")]),
-    ("p2_s7a", [("Meski Prometheus menderita,", 0.4, None),
-                ("api yang ia berikan", 0.2, None),
-                ("tetap menyala di hati manusia.", 0, "-14%")]),
-    ("p2_s7b", [("Bagi orang Yunani,", 0.3, None),
-                ("kisah ini menjadi lambang pengorbanan,", 0.3, None),
-                ("demi pengetahuan dan kemajuan.", 0, "-15%")]),
-    ("p2_s8", [("Dan begitulah,", 0.45, "-16%"),
-               ("api pertama", 0.25, "-16%"),
-               ("dibawa turun dari langit.", 0, "-19%")]),
+    ("p2_recap", "Sebelumnya, Prometheus mencuri api dari Olympus, dan memberikannya kepada manusia.", None),
+    ("p2_s5", "Zeus mengetahui pencurian itu. | "
+              "Ia memerintahkan agar Prometheus dihukum seberat-beratnya.", None),
+    ("p2_s6a", "Setiap hari, elang itu datang dan memakan hatinya.", None),
+    ("p2_s6b", "Setiap malam, hatinya tumbuh kembali, | sehingga siksaan itu tidak pernah berakhir.", None),
+    ("p2_s7a", "Meski Prometheus menderita, api yang ia berikan tetap menyala di hati manusia.", None),
+    ("p2_s7b", "Bagi orang Yunani, kisah ini menjadi lambang pengorbanan, "
+               "demi pengetahuan dan kemajuan.", None),
+    ("p2_s8", "Dan begitulah, | api pertama dibawa turun dari langit.", "-8%"),
 ]
 
 TARGET_RMS_DB = -15.5
@@ -146,13 +141,13 @@ def decode(path, af=None):
 
 
 def trim_silence(x, thresh_db=-45):
-    """Returns the trimmed audio and how many seconds were cut from the start."""
+    """Returns the trimmed audio and how many seconds were cut from the start.
+    Keeps a generous lead-in so soft first sounds (the z of Zeus) are not clipped."""
     idx = np.where(np.abs(x) > 10 ** (thresh_db / 20))[0]
     if len(idx) == 0:
         return x, 0.0
-    pad = int(0.02 * SR)
-    a = max(0, idx[0] - pad)
-    return x[a: idx[-1] + pad], a / SR
+    a = max(0, idx[0] - int(0.09 * SR))
+    return x[a: idx[-1] + int(0.02 * SR)], a / SR
 
 
 def trim_tail(x, thresh_db=-55):
@@ -178,29 +173,74 @@ def write_wav(path, x, channels=1):
         w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
 
 
+def spoken(token):
+    """The written word as the voice should say it (punctuation kept)."""
+    core = token.strip(",.?!")
+    return token.replace(core, SAY[core]) if core in SAY else token
+
+
+def quiet_point(x, a, b):
+    """The quietest sample between a and b (sample indices), to slip a pause in cleanly."""
+    a, b = max(0, a), min(len(x), b)
+    if b - a < int(0.03 * SR):
+        return (a + b) // 2
+    win = int(0.01 * SR)
+    energy = np.convolve(x[a:b] ** 2, np.ones(win), "same")
+    return a + int(np.argmin(energy))
+
+
 def make_voices():
     lines = {}
     tmp = os.path.join(OUT, "_tmp.mp3")
-    for lid, segments in LINES:
-        parts = []
-        phrases = []
-        t0 = 0.0
-        for text, pause, seg_rate in segments:
-            bounds = asyncio.run(tts(text, seg_rate or NARRATOR_RATE, tmp))
-            audio, cut = trim_silence(decode(tmp))
-            words = align(text, [(w, s - cut, e - cut) for w, s, e in bounds])
-            for w in words:
-                w["s"] = round(max(0.0, w["s"]) + t0, 3)
-                w["e"] = round(min(len(audio) / SR, w["e"]) + t0, 3)
-            phrases.append({"text": text, "s": round(t0, 3), "e": round(t0 + len(audio) / SR, 3),
-                            "words": words})
-            parts.append(audio)
-            t0 += len(audio) / SR
-            if pause:
-                parts.append(np.zeros(int(pause * SR)))
-                t0 += pause
+    for lid, text, rate in LINES:
+        raw = text.split()
+        tokens, beats = [], set()
+        for tok in raw:
+            if tok == "|":
+                beats.add(len(tokens) - 1)
+            else:
+                tokens.append(tok)
+        say = " ".join(spoken(tok) for tok in tokens)
+        bounds = asyncio.run(tts(say, rate or NARRATOR_RATE, tmp))
+        audio, cut = trim_silence(decode(tmp))
         os.remove(tmp)
-        dry = np.concatenate(parts + [np.zeros(int(0.6 * SR))])
+        words = align(say, [(w, s - cut, e - cut) for w, s, e in bounds])
+        for w, tok in zip(words, tokens):
+            w["t"] = tok
+
+        # Slip extra silence into the pauses, from the end backwards so indices stay valid.
+        n = len(words)
+        extra = [0.0] * n
+        for k in range(n - 1):
+            tok = tokens[k]
+            if tok.endswith((".", "?", "!")):
+                extra[k] = PAUSE_BEAT_SENTENCE if k in beats else PAUSE_SENTENCE
+            elif k in beats:
+                extra[k] = PAUSE_BEAT
+            elif tok.endswith(","):
+                extra[k] = PAUSE_COMMA
+        for k in range(n - 2, -1, -1):
+            if not extra[k]:
+                continue
+            at = quiet_point(audio, int(words[k]["e"] * SR), int(words[k + 1]["s"] * SR))
+            audio = np.concatenate([audio[:at], np.zeros(int(extra[k] * SR)), audio[at:]])
+            for w in words[k + 1:]:
+                w["s"] = round(w["s"] + extra[k], 3)
+                w["e"] = round(w["e"] + extra[k], 3)
+        for w in words:
+            w["s"] = round(max(0.0, w["s"]), 3)
+            w["e"] = round(min(len(audio) / SR, w["e"]), 3)
+
+        # Phrases end at punctuation or a beat; captions split them into pages.
+        phrases, cur = [], []
+        for k, w in enumerate(words):
+            cur.append(w)
+            if k == n - 1 or k in beats or tokens[k].endswith((",", ".", "?", "!")):
+                phrases.append({"text": " ".join(x["t"] for x in cur), "s": cur[0]["s"],
+                                "e": cur[-1]["e"], "words": cur})
+                cur = []
+
+        dry = np.concatenate([audio, np.zeros(int(0.6 * SR))])
         wav = os.path.join(OUT, "_dry.wav")
         write_wav(wav, dry)
         wet = trim_tail(normalise(decode(wav, NARRATOR_CHAIN)))

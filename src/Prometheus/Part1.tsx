@@ -44,10 +44,11 @@ const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
 /** Scene lengths in seconds. Transitions overlap neighbours by TRANSITION frames. */
 export const P1 = {
-  valley: 12.5,
-  olympus: 10.6,
+  valley: 12.0,
+  olympus: 10.0,
   theft: 14.0,
-  fire: 12.5,
+  fire: 12.0,
+  tease: 8.7,
   close: 4.8,
 };
 export const TRANSITION = 18;
@@ -809,13 +810,140 @@ export const FireScene: React.FC = () => {
   );
 };
 
+/* ================================================ Teaser: what will Zeus do? */
+
+/** Where the teaser music has got to when the closing card takes over. */
+const TEASER_MUSIC_HANDOFF = () => P1.tease - TRANSITION / 30;
+
+export const TeaserScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  // Wide: Zeus up in his clouds, Prometheus by the fire far below. On the second
+  // question the camera rises to Zeus, the sky darkens and he lifts his bolt.
+  const dark = interpolate(t, [4.2, 6.0], [0, 1], CL);
+  const angry = interpolate(t, [0.4, 2.4, 4.8, 5.8], [0.15, 0.5, 0.5, 1], CL);
+  const raise = t > 6.35;
+  const strikes = [5.3, 7.55];
+  const flash = Math.max(
+    ...strikes.map((s, i) => interpolate(t, [s, s + 0.06, s + 0.45], [0, i ? 1 : 0.45, 0], CL)),
+  );
+  const camT = [0, 2.2, 3.9, 5.7, P1.tease];
+  const cam = {
+    x: 540,
+    y: interpolate(t, camT, [960, 975, 1000, 712, 700], { ...CL, easing: EASE }),
+    zoom: interpolate(t, camT, [1, 1.03, 1.07, 1.7, 1.8], { ...CL, easing: EASE }),
+  };
+  const sky = (c: string, d: string) => interpolateColors(dark, [0, 1], [c, d]);
+  return (
+    <AbsoluteFill style={{ backgroundColor: OLYMPUS.deep }}>
+      <Stage camera={cam}>
+        <Layer depth={0.5}>
+          <Bands
+            back={sky(OLYMPUS.deep, "#060b18")}
+            bands={[
+              [260, sky("#112958", "#0a1226")],
+              [640, sky("#1a3c70", "#101a33")],
+            ]}
+            bottom={1300}
+            seed={171}
+          />
+          <Stars count={28} seed={172} top={-300} bottom={760} opacity={1 - dark} />
+          <g transform={`translate(${interpolate(dark, [0, 1], [-520, 140])} 230)`}>
+            <Cloud w={720} seed={174} color="#2b3550" shade="#161d30" />
+          </g>
+          <g transform={`translate(${interpolate(dark, [0, 1], [1620, 930])} 170)`}>
+            <Cloud w={780} seed={175} color="#2b3550" shade="#161d30" />
+          </g>
+        </Layer>
+        <Layer depth={1}>
+          {/* the earth far below, warm with the stolen fire */}
+          <Paper d={wavyBand(900, 16, 3, 176, 2400, -400, 1480)} fill="#2a2026" kind="torn" jitter={0} />
+          <Paper d={wavyBand(1040, 12, 2, 177, 2400, -400, 1480)} fill="#3a2a24" kind="torn" jitter={0} />
+          <Glow x={620} y={1110} r={470} color="warm" opacity={0.6} />
+          <Paper d={wavyBand(1135, 8, 2, 178, 2400, -400, 1480)} fill="#5a3826" kind="torn" jitter={0} />
+          {/* Zeus on his cloud, watching */}
+          <g transform="translate(540 960) scale(1.1)">
+            <Zeus
+              seated
+              angry={angry}
+              arm={raise ? "raise" : "rest"}
+              boltGlow={0.5 + 0.35 * dark * (0.6 + 0.4 * Math.sin(t * 14)) + flash}
+            />
+          </g>
+          <g transform="translate(280 888)">
+            <Cloud w={720} seed={180} />
+          </g>
+          <g transform="translate(810 893)">
+            <Cloud w={720} seed={181} />
+          </g>
+          <g transform="translate(540 958)">
+            <Cloud w={900} seed={182} color="#c9d9ec" shade="#8fa9c9" />
+          </g>
+          {/* Prometheus with the people around the new fire, looking up */}
+          <g transform="translate(625 1162) scale(0.5)">
+            <Campfire size={150} seed={183} />
+          </g>
+          <g transform="translate(455 1172) scale(0.42)">
+            <Prometheus pose="look" eyes="sharp" />
+          </g>
+          <g transform="translate(790 1170) scale(-0.36 0.36)">
+            <Human kind="woman" pose="stand" lit={0.85} seed={2} />
+          </g>
+          <g transform="translate(860 1180) scale(-0.3 0.3)">
+            <Human kind="child" pose="stand" lit={0.85} seed={5} tunic="#d08a3c" />
+          </g>
+        </Layer>
+        <Layer depth={1.25}>
+          <Paper
+            d="M -400 1330 Q 300 1300 1480 1340 L 1480 2600 L -400 2600 Z"
+            fill="#2a1c13"
+            kind="torn"
+            jitter={0}
+          />
+          <Glow x={620} y={1250} r={520} color="warm" opacity={0.28} />
+          <Tufts y={1344} seed={185} color="#1a110b" />
+        </Layer>
+      </Stage>
+      <AbsoluteFill
+        style={{ backgroundColor: "#2c3c6a", mixBlendMode: "multiply", opacity: dark * 0.55 }}
+      />
+      <Stage camera={cam}>
+        <Layer depth={0.5}>
+          {strikes.map((s, i) =>
+            t > s && t < s + 0.35 ? (
+              <g
+                key={i}
+                transform={`translate(${[250, 860][i]} ${[380, 330][i]}) rotate(${[12, -10][i]}) scale(${[2.2, 3.4][i]})`}
+              >
+                <Bolt glow={1} seed={186 + i} />
+              </g>
+            ) : null,
+          )}
+        </Layer>
+      </Stage>
+      <AbsoluteFill style={{ backgroundColor: "#eef4ff", opacity: flash * 0.4 }} />
+      <Narration line="p1_tease" from={0.6 * fps} />
+      <Sfx name="sfx_paper" volume={0.5} />
+      <Sfx name="sfx_fire" volume={interpolate(t, [0, 3.6, 5.4], [0.32, 0.32, 0], CL)} loop />
+      <Sfx name="sfx_wind_soft" volume={interpolate(t, [0, 4.0, 6.0], [0.2, 0.25, 0.45], CL)} loop />
+      <Sfx name="sfx_thunder_low" from={5.2 * fps} volume={0.55} />
+      <Sfx name="sfx_thunder" from={7.45 * fps} volume={0.9} />
+      <Sfx
+        name="mus_tense"
+        volume={interpolate(t, [0, 0.8, P1.tease - TRANSITION / fps, P1.tease], [0, 0.3, 0.34, 0], CL)}
+      />
+    </AbsoluteFill>
+  );
+};
+
 /* ================================================ Closing of Part 1 */
 
 export const ToBeContinuedScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const flash = interpolate(t, [2.45, 2.52, 2.9], [0, 1, 0], CL);
+  const flash = interpolate(t, [2.6, 2.67, 3.05], [0, 0.7, 0], CL);
   return (
     <AbsoluteFill style={{ backgroundColor: OLYMPUS.deep }}>
       <Stage camera={{ x: 540, y: 960, zoom: interpolate(t, [0, P1.close], [1.05, 1], CL) }}>
@@ -850,10 +978,11 @@ export const ToBeContinuedScene: React.FC = () => {
       <Narration line="p1_close" from={0.5 * fps} captions={false} />
       <Sfx name="sfx_paper" volume={0.5} />
       <Sfx name="sfx_thump" from={0.25 * fps} volume={0.55} />
-      <Sfx name="sfx_thunder_low" from={2.35 * fps} volume={0.8} />
+      <Sfx name="sfx_thunder_low" from={2.5 * fps} volume={0.5} />
       <Sfx
         name="mus_tense"
-        volume={interpolate(t, [0, 0.3, P1.close - 0.9, P1.close], [0, 0.3, 0.3, 0], CL)}
+        startAt={Math.round(TEASER_MUSIC_HANDOFF() * fps)}
+        volume={interpolate(t, [0, TRANSITION / fps, P1.close - 0.9, P1.close], [0, 0.34, 0.3, 0], CL)}
       />
     </AbsoluteFill>
   );
@@ -894,6 +1023,13 @@ export const PrometheusPart1: React.FC = () => {
           presentation={paperTear(21)}
           timing={linearTiming({ durationInFrames: TRANSITION })}
         />
+        <TransitionSeries.Sequence name="Apa yang akan dilakukan Zeus?" durationInFrames={Math.round(P1.tease * fps)}>
+          <TeaserScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={paperTear(27)}
+          timing={linearTiming({ durationInFrames: TRANSITION })}
+        />
         <TransitionSeries.Sequence name="Kita lanjut Part 2" durationInFrames={Math.round(P1.close * fps)}>
           <ToBeContinuedScene />
         </TransitionSeries.Sequence>
@@ -903,5 +1039,6 @@ export const PrometheusPart1: React.FC = () => {
   );
 };
 
+const P1_SCENES = [P1.valley, P1.olympus, P1.theft, P1.fire, P1.tease, P1.close];
 export const PART1_FRAMES =
-  Math.round((P1.valley + P1.olympus + P1.theft + P1.fire + P1.close) * 30) - 4 * TRANSITION;
+  P1_SCENES.reduce((sum, sec) => sum + Math.round(sec * 30), 0) - (P1_SCENES.length - 1) * TRANSITION;

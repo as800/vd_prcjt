@@ -72,8 +72,13 @@ Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setu
 
 Paper cut-out style, vertical 1080x1920 for YouTube Shorts and Instagram Reels.
 
-- `PrometheusPart1` (52 s): scenes 1-4, ends with "Kita lanjut Part 2".
-- `PrometheusPart2` (65 s): short recap, then scenes 5-8.
+- `PrometheusPart1` (58.5 s): scenes 1-4, the question "Apa yang akan dilakukan Zeus ke Prometheus?",
+  then "Kita lanjut Part 2".
+- `PrometheusPart2` (64 s): short recap, then scenes 5-8.
+
+The narrator speaks each line as one sentence for a natural melody. Names are respelled for the
+voice only (`SAY` in the script: Prometeus, Zéus, Olimpus) so they sound Indonesian; captions keep
+the usual spelling.
 
 ```console
 python3 scripts/make_audio_prometheus.py   # narration (edge-tts), music and sound effects

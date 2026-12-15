@@ -46,9 +46,9 @@ const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 /** Scene lengths in seconds. */
 export const P2 = {
   recap: 9.0,
-  anger: 11.0,
+  anger: 10.4,
   punishment: 18.5,
-  fireLives: 17.0,
+  fireLives: 16.3,
   ending: 12.0,
 };
 
@@ -494,8 +494,8 @@ export const FireLivesScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const pull = interpolate(t, [0.4, 7.6], [0, 1], { ...CL, easing: EASE });
-  const tilt = interpolate(t, [8.6, 15.5], [0, 1], { ...CL, easing: EASE });
+  const pull = interpolate(t, [0.4, 7.0], [0, 1], { ...CL, easing: EASE });
+  const tilt = interpolate(t, [7.9, 14.8], [0, 1], { ...CL, easing: EASE });
   const cam = {
     x: interpolate(pull, [0, 1], [500, 540]),
     y: interpolate(pull, [0, 1], [1070, 960]) - tilt * 110,
@@ -570,7 +570,7 @@ export const FireLivesScene: React.FC = () => {
         </Layer>
       </Stage>
       <Narration line="p2_s7a" from={0.8 * fps} />
-      <Narration line="p2_s7b" from={8.6 * fps} />
+      <Narration line="p2_s7b" from={7.9 * fps} />
       <Sfx name="sfx_paper" volume={0.5} />
       <Sfx
         name="sfx_fire"
@@ -709,3 +709,7 @@ export const PrometheusPart2: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+const P2_SCENES = [P2.recap, P2.anger, P2.punishment, P2.fireLives, P2.ending];
+export const PART2_FRAMES =
+  P2_SCENES.reduce((sum, sec) => sum + Math.round(sec * 30), 0) - (P2_SCENES.length - 1) * TRANSITION;

@@ -1,8 +1,8 @@
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
-import { PrometheusPart1 } from "./Prometheus/Part1";
-import { PrometheusPart2 } from "./Prometheus/Part2";
+import { PART1_FRAMES, PrometheusPart1 } from "./Prometheus/Part1";
+import { PART2_FRAMES, PrometheusPart2 } from "./Prometheus/Part2";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -31,7 +31,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="PrometheusPart1"
           component={PrometheusPart1}
-          durationInFrames={1560}
+          durationInFrames={PART1_FRAMES}
           fps={30}
           width={1080}
           height={1920}
@@ -39,7 +39,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="PrometheusPart2"
           component={PrometheusPart2}
-          durationInFrames={1953}
+          durationInFrames={PART2_FRAMES}
           fps={30}
           width={1080}
           height={1920}

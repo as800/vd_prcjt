@@ -154,13 +154,16 @@ export const Sfx: React.FC<{
   readonly from?: number;
   readonly volume?: number;
   readonly loop?: boolean;
-}> = ({ name, from = 0, volume = 1, loop = false }) => (
+  /** Start this many frames into the file, to carry music on from the previous scene. */
+  readonly startAt?: number;
+}> = ({ name, from = 0, volume = 1, loop = false, startAt }) => (
   <Audio
     name={name}
     src={staticFile(`audio/prometheus/${name}.mp3`)}
     from={from}
     volume={volume}
     loop={loop}
+    trimBefore={startAt}
   />
 );
 
