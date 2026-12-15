@@ -1,0 +1,167 @@
+{
+ "duration": 235.56666666666666,
+ "marks": {
+  "judul": 0,
+  "judul:buka": 0,
+  "judul:n00_judul": 1.6,
+  "judul:end": 7.533333333333333,
+  "kebun": 6.733333333333333,
+  "kebun:subur": 6.733333333333333,
+  "kebun:n01_kebun": 8.333333333333334,
+  "kebun:rusak": 13.466666666666667,
+  "kebun:n02_rusak": 16.066666666666666,
+  "kebun:berlutut": 23.4,
+  "kebun:d01_hamid": 24.8,
+  "kebun:jejak": 29.5,
+  "kebun:kawanan": 33.1,
+  "kebun:end": 37.3,
+  "istana": 36.5,
+  "istana:buka": 36.5,
+  "istana:n03_istana": 38.9,
+  "istana:d02_yusuf": 49.166666666666664,
+  "istana:d03_dawud": 57.766666666666666,
+  "istana:ukur": 65.2,
+  "istana:end": 70.2,
+  "putusan": 69.4,
+  "putusan:buka": 69.4,
+  "putusan:d04_dawud": 71.2,
+  "putusan:d05_hamid": 80.4,
+  "putusan:serah": 85.03333333333333,
+  "putusan:ragu": 89.23333333333333,
+  "putusan:n04_sulaiman": 89.53333333333333,
+  "putusan:end": 100.83333333333333,
+  "sulaiman": 100.03333333333333,
+  "sulaiman:maju": 100.03333333333333,
+  "sulaiman:d06_sulaiman": 101.83333333333333,
+  "sulaiman:angguk": 116.9,
+  "sulaiman:usul": 118.5,
+  "sulaiman:d07_sulaiman": 118.7,
+  "sulaiman:renung": 136.6,
+  "sulaiman:n05_hikmah": 136.8,
+  "sulaiman:end": 149.83333333333334,
+  "keputusan": 149.03333333333333,
+  "keputusan:berdiri": 149.03333333333333,
+  "keputusan:d08_dawud": 150.83333333333334,
+  "keputusan:d09_hamid": 166.1,
+  "keputusan:d10_yusuf": 171.26666666666668,
+  "keputusan:jabat": 174.63333333333333,
+  "keputusan:end": 178.63333333333333,
+  "pulih": 177.83333333333334,
+  "pulih:buka": 177.83333333333334,
+  "pulih:n06_waktu": 179.43333333333334,
+  "pulih:tumbuh": 183.46666666666667,
+  "pulih:n07_kembali": 189.96666666666667,
+  "pulih:pulang": 196.7,
+  "pulih:berbagi": 199.7,
+  "pulih:n08_pelajaran": 202.1,
+  "pulih:end": 216.13333333333333,
+  "penutup": 215.33333333333334,
+  "penutup:senja": 215.33333333333334,
+  "penutup:n09_penutup": 217.33333333333334,
+  "penutup:ayat": 222.93333333333334,
+  "penutup:gelap": 232.93333333333334,
+  "penutup:end": 235.56666666666666
+ },
+ "lines": [
+  {
+   "id": "n00_judul",
+   "start": 1.6,
+   "dur": 3.526
+  },
+  {
+   "id": "n01_kebun",
+   "start": 8.333333333333334,
+   "dur": 4.546
+  },
+  {
+   "id": "n02_rusak",
+   "start": 16.066666666666666,
+   "dur": 6.924
+  },
+  {
+   "id": "d01_hamid",
+   "start": 24.8,
+   "dur": 4.082
+  },
+  {
+   "id": "n03_istana",
+   "start": 38.9,
+   "dur": 9.475
+  },
+  {
+   "id": "d02_yusuf",
+   "start": 49.166666666666664,
+   "dur": 7.784
+  },
+  {
+   "id": "d03_dawud",
+   "start": 57.766666666666666,
+   "dur": 6.925
+  },
+  {
+   "id": "d04_dawud",
+   "start": 71.2,
+   "dur": 8.412
+  },
+  {
+   "id": "d05_hamid",
+   "start": 80.4,
+   "dur": 4.016
+  },
+  {
+   "id": "n04_sulaiman",
+   "start": 89.53333333333333,
+   "dur": 10.086
+  },
+  {
+   "id": "d06_sulaiman",
+   "start": 101.83333333333333,
+   "dur": 14.471
+  },
+  {
+   "id": "d07_sulaiman",
+   "start": 118.7,
+   "dur": 16.298
+  },
+  {
+   "id": "n05_hikmah",
+   "start": 136.8,
+   "dur": 11.423
+  },
+  {
+   "id": "d08_dawud",
+   "start": 150.83333333333334,
+   "dur": 14.477
+  },
+  {
+   "id": "d09_hamid",
+   "start": 166.1,
+   "dur": 4.542
+  },
+  {
+   "id": "d10_yusuf",
+   "start": 171.26666666666668,
+   "dur": 2.978
+  },
+  {
+   "id": "n06_waktu",
+   "start": 179.43333333333334,
+   "dur": 3.837
+  },
+  {
+   "id": "n07_kembali",
+   "start": 189.96666666666667,
+   "dur": 6.325
+  },
+  {
+   "id": "n08_pelajaran",
+   "start": 202.1,
+   "dur": 12.427
+  },
+  {
+   "id": "n09_penutup",
+   "start": 217.33333333333334,
+   "dur": 4.608
+  }
+ ]
+}

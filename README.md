@@ -67,3 +67,24 @@ pip install -r requirements-dubbing.txt
 ```
 
 Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setup.py`.
+
+## Video: Dua Hakim, Satu Kebijaksanaan (`DuaHakim`)
+
+Paper-art (layered paper cut-out) animation, 1920x1080, with Indonesian narration,
+about Nabi Dawud, Nabi Sulaiman and the garden ruined by goats (QS. Al-Anbiya' 21:78-79).
+The prophets are only shown as faceless silhouettes edged with light.
+
+Source: `src/DuaHakim/` (`plan.ts` holds the scene plan; scene lengths follow the recorded voices).
+
+Rebuild the audio, then render:
+
+```console
+pip install -r requirements-dubbing.txt scipy
+python3 scripts/make_audio_dua_hakim.py --voices        # narration + dialogue (Edge TTS, id-ID)
+node scripts/export_dua_hakim_timeline.ts               # timeline.json + out/dua-hakim/DuaHakim.srt
+python3 scripts/make_audio_dua_hakim.py --sfx --music   # sound effects + music fitted to the timeline
+python3 scripts/make_paper_texture.py                   # paper grain overlay
+npx remotion render DuaHakim out/dua-hakim/DuaHakim.mp4
+npx remotion render DuaHakim out/dua-hakim/DuaHakim-tanpa-musik.mp4 --props='{"musik":false}'
+npx remotion still DuaHakimThumbnail out/dua-hakim/thumbnail.jpg --scale=0.6667
+```

@@ -1,6 +1,9 @@
-import { Composition, Folder } from "remotion";
+import { Composition, Folder, Still } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
+import { DuaHakim } from "./DuaHakim/DuaHakim";
+import { TIMELINE } from "./DuaHakim/timeline";
+import { DuaHakimThumbnail } from "./DuaHakim/Thumbnail";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -9,6 +12,21 @@ import { Title } from "./HelloWorld/Title";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="DuaHakim"
+        component={DuaHakim}
+        durationInFrames={TIMELINE.durationInFrames}
+        fps={TIMELINE.fps}
+        width={1920}
+        height={1080}
+        defaultProps={{ musik: true }}
+      />
+      <Still
+        id="DuaHakimThumbnail"
+        component={DuaHakimThumbnail}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="NemesisAjax"
         component={NemesisAjax}
