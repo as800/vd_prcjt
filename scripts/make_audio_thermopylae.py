@@ -54,6 +54,8 @@ PAUSE_COMMA = 0.06
 PAUSE_SENTENCE = 0.0
 PAUSE_BEAT = 0.3
 PAUSE_LONG = 0.75
+# Optional (comma, sentence) caps on the voice's own pauses, for a brisker teller; None keeps them.
+PAUSE_CAP = None
 
 # id, text, optional rate for the whole line
 LINES = [
@@ -135,6 +137,19 @@ def make_voices():
             words.append({"t": tok, "s": min(w["s"] for w in mine), "e": max(w["e"] for w in mine)})
 
         n = len(words)
+        if PAUSE_CAP:
+            for k in range(n - 2, -1, -1):
+                cap = PAUSE_CAP[1] if tokens[k].endswith((".", "?", "!")) else PAUSE_CAP[0]
+                a, b = int(words[k]["e"] * SR), int(words[k + 1]["s"] * SR)
+                cut = (b - a) - int(cap * SR)
+                if cut <= 0:
+                    continue
+                q = quiet_point(audio, a, b)
+                lo = min(max(a, q - cut // 2), b - cut)
+                audio = np.concatenate([audio[:lo], audio[lo + cut:]])
+                for w in words[k + 1:]:
+                    w["s"] -= cut / SR
+                    w["e"] -= cut / SR
         extra = [0.0] * n
         for k in range(n - 1):
             tok = tokens[k]

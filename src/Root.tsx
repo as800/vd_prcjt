@@ -5,6 +5,8 @@ import { PART1_FRAMES, PrometheusPart1 } from "./Prometheus/Part1";
 import { PART2_FRAMES, PrometheusPart2 } from "./Prometheus/Part2";
 import { PART1_FRAMES as THERMO1_FRAMES, ThermopylaePart1 } from "./Thermopylae/Part1";
 import { PART2_FRAMES as THERMO2_FRAMES, ThermopylaePart2 } from "./Thermopylae/Part2";
+import { PART1_FRAMES as PERSE1_FRAMES, PersephonePart1 } from "./Persephone/Part1";
+import { PART2_FRAMES as PERSE2_FRAMES, PersephonePart2 } from "./Persephone/Part2";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -60,6 +62,24 @@ export const RemotionRoot: React.FC = () => {
           id="ThermopylaePart2"
           component={ThermopylaePart2}
           durationInFrames={THERMO2_FRAMES}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+      </Folder>
+      <Folder name="Persephone">
+        <Composition
+          id="PersephonePart1"
+          component={PersephonePart1}
+          durationInFrames={PERSE1_FRAMES}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="PersephonePart2"
+          component={PersephonePart2}
+          durationInFrames={PERSE2_FRAMES}
           fps={30}
           width={1080}
           height={1920}
