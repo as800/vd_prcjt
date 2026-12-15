@@ -3,6 +3,8 @@ import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
 import { PART1_FRAMES, PrometheusPart1 } from "./Prometheus/Part1";
 import { PART2_FRAMES, PrometheusPart2 } from "./Prometheus/Part2";
+import { PART1_FRAMES as THERMO1_FRAMES, ThermopylaePart1 } from "./Thermopylae/Part1";
+import { PART2_FRAMES as THERMO2_FRAMES, ThermopylaePart2 } from "./Thermopylae/Part2";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -40,6 +42,24 @@ export const RemotionRoot: React.FC = () => {
           id="PrometheusPart2"
           component={PrometheusPart2}
           durationInFrames={PART2_FRAMES}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+      </Folder>
+      <Folder name="Thermopylae">
+        <Composition
+          id="ThermopylaePart1"
+          component={ThermopylaePart1}
+          durationInFrames={THERMO1_FRAMES}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="ThermopylaePart2"
+          component={ThermopylaePart2}
+          durationInFrames={THERMO2_FRAMES}
           fps={30}
           width={1080}
           height={1920}

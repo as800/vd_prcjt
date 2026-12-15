@@ -1,0 +1,1123 @@
+{
+ "durations": {
+  "mus_army": 22.047,
+  "mus_battle": 20.036,
+  "mus_end": 10.031,
+  "mus_honor": 26.044,
+  "mus_last": 18.051,
+  "mus_leonidas": 22.047,
+  "mus_low": 26.044,
+  "mus_pass": 28.029,
+  "mus_tense": 22.047,
+  "sfx_clash": 12.042,
+  "sfx_cries": 4.049,
+  "sfx_drums_far": 8.046,
+  "sfx_dust": 14.028,
+  "sfx_fire": 10.031,
+  "sfx_glint": 1.829,
+  "sfx_march": 12.042,
+  "sfx_paper": 1.228,
+  "sfx_shields": 6.034,
+  "sfx_sigh": 3.03,
+  "sfx_slow_clash": 11.05,
+  "sfx_steps_firm": 4.049,
+  "sfx_stones": 7.027,
+  "sfx_thump": 2.534,
+  "sfx_whisper": 6.034,
+  "sfx_wind_hot": 14.028,
+  "t1_close": 1.646,
+  "t1_s1": 7.628,
+  "t1_s2": 7.34,
+  "t1_s3": 6.557,
+  "t1_s4": 6.74,
+  "t1_s5": 9.3,
+  "t1_tease": 6.243,
+  "t2_recap": 9.038,
+  "t2_s6a": 2.612,
+  "t2_s6b": 3.657,
+  "t2_s7": 4.754,
+  "t2_s8": 7.236,
+  "t2_s9": 5.799
+ },
+ "lines": {
+  "t1_s1": [
+   {
+    "text": "Pada tahun 480 sebelum masehi,",
+    "s": 0.0,
+    "e": 2.401,
+    "words": [
+     {
+      "t": "Pada",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "t": "tahun",
+      "s": 0.2,
+      "e": 0.458
+     },
+     {
+      "t": "480",
+      "s": 0.458,
+      "e": 1.45
+     },
+     {
+      "t": "sebelum",
+      "s": 1.45,
+      "e": 1.749
+     },
+     {
+      "t": "masehi,",
+      "s": 1.749,
+      "e": 2.401
+     }
+    ]
+   },
+   {
+    "text": "Raja Xerxes dari Persia membawa pasukan yang sangat besar untuk menaklukkan Yunani.",
+    "s": 3.04,
+    "e": 7.51,
+    "words": [
+     {
+      "t": "Raja",
+      "s": 3.04,
+      "e": 3.421
+     },
+     {
+      "t": "Xerxes",
+      "s": 3.421,
+      "e": 3.937
+     },
+     {
+      "t": "dari",
+      "s": 3.937,
+      "e": 4.087
+     },
+     {
+      "t": "Persia",
+      "s": 4.087,
+      "e": 4.562
+     },
+     {
+      "t": "membawa",
+      "s": 4.562,
+      "e": 4.902
+     },
+     {
+      "t": "pasukan",
+      "s": 4.902,
+      "e": 5.337
+     },
+     {
+      "t": "yang",
+      "s": 5.337,
+      "e": 5.459
+     },
+     {
+      "t": "sangat",
+      "s": 5.459,
+      "e": 5.744
+     },
+     {
+      "t": "besar",
+      "s": 5.744,
+      "e": 6.097
+     },
+     {
+      "t": "untuk",
+      "s": 6.097,
+      "e": 6.41
+     },
+     {
+      "t": "menaklukkan",
+      "s": 6.41,
+      "e": 6.913
+     },
+     {
+      "t": "Yunani.",
+      "s": 6.913,
+      "e": 7.51
+     }
+    ]
+   }
+  ],
+  "t1_s2": [
+   {
+    "text": "Di celah Thermopylae,",
+    "s": 0.008,
+    "e": 1.245,
+    "words": [
+     {
+      "t": "Di",
+      "s": 0.008,
+      "e": 0.144
+     },
+     {
+      "t": "celah",
+      "s": 0.144,
+      "e": 0.403
+     },
+     {
+      "t": "Thermopylae,",
+      "s": 0.403,
+      "e": 1.245
+     }
+    ]
+   },
+   {
+    "text": "sebuah jalan sempit yang menjadi kunci Yunani,",
+    "s": 1.844,
+    "e": 4.154,
+    "words": [
+     {
+      "t": "sebuah",
+      "s": 1.844,
+      "e": 2.238
+     },
+     {
+      "t": "jalan",
+      "s": 2.238,
+      "e": 2.496
+     },
+     {
+      "t": "sempit",
+      "s": 2.496,
+      "e": 2.849
+     },
+     {
+      "t": "yang",
+      "s": 2.849,
+      "e": 2.972
+     },
+     {
+      "t": "menjadi",
+      "s": 2.972,
+      "e": 3.27
+     },
+     {
+      "t": "kunci",
+      "s": 3.27,
+      "e": 3.542
+     },
+     {
+      "t": "Yunani,",
+      "s": 3.542,
+      "e": 4.154
+     }
+    ]
+   },
+   {
+    "text": "berdiri sekelompok kecil orang yang menolak mundur.",
+    "s": 4.766,
+    "e": 7.221,
+    "words": [
+     {
+      "t": "berdiri",
+      "s": 4.766,
+      "e": 5.201
+     },
+     {
+      "t": "sekelompok",
+      "s": 5.201,
+      "e": 5.663
+     },
+     {
+      "t": "kecil",
+      "s": 5.663,
+      "e": 5.907
+     },
+     {
+      "t": "orang",
+      "s": 5.907,
+      "e": 6.193
+     },
+     {
+      "t": "yang",
+      "s": 6.193,
+      "e": 6.342
+     },
+     {
+      "t": "menolak",
+      "s": 6.342,
+      "e": 6.668
+     },
+     {
+      "t": "mundur.",
+      "s": 6.668,
+      "e": 7.221
+     }
+    ]
+   }
+  ],
+  "t1_s3": [
+   {
+    "text": "Raja Leonidas memimpin pasukan ini.",
+    "s": 0.0,
+    "e": 2.211,
+    "words": [
+     {
+      "t": "Raja",
+      "s": 0.0,
+      "e": 0.336
+     },
+     {
+      "t": "Leonidas",
+      "s": 0.336,
+      "e": 0.893
+     },
+     {
+      "t": "memimpin",
+      "s": 0.893,
+      "e": 1.328
+     },
+     {
+      "t": "pasukan",
+      "s": 1.328,
+      "e": 1.735
+     },
+     {
+      "t": "ini.",
+      "s": 1.735,
+      "e": 2.211
+     }
+    ]
+   },
+   {
+    "text": "Baginya,",
+    "s": 3.248,
+    "e": 4.049,
+    "words": [
+     {
+      "t": "Baginya,",
+      "s": 3.248,
+      "e": 4.049
+     }
+    ]
+   },
+   {
+    "text": "Sparta tidak pernah mundur dari musuh.",
+    "s": 4.408,
+    "e": 6.442,
+    "words": [
+     {
+      "t": "Sparta",
+      "s": 4.408,
+      "e": 4.87
+     },
+     {
+      "t": "tidak",
+      "s": 4.87,
+      "e": 5.115
+     },
+     {
+      "t": "pernah",
+      "s": 5.115,
+      "e": 5.373
+     },
+     {
+      "t": "mundur",
+      "s": 5.373,
+      "e": 5.713
+     },
+     {
+      "t": "dari",
+      "s": 5.713,
+      "e": 5.903
+     },
+     {
+      "t": "musuh.",
+      "s": 5.903,
+      "e": 6.442
+     }
+    ]
+   }
+  ],
+  "t1_s4": [
+   {
+    "text": "Selama dua hari,",
+    "s": 0.008,
+    "e": 1.041,
+    "words": [
+     {
+      "t": "Selama",
+      "s": 0.008,
+      "e": 0.348
+     },
+     {
+      "t": "dua",
+      "s": 0.348,
+      "e": 0.525
+     },
+     {
+      "t": "hari,",
+      "s": 0.525,
+      "e": 1.041
+     }
+    ]
+   },
+   {
+    "text": "pasukan Persia menyerang berulang kali,",
+    "s": 1.413,
+    "e": 3.424,
+    "words": [
+     {
+      "t": "pasukan",
+      "s": 1.413,
+      "e": 1.862
+     },
+     {
+      "t": "Persia",
+      "s": 1.862,
+      "e": 2.256
+     },
+     {
+      "t": "menyerang",
+      "s": 2.256,
+      "e": 2.609
+     },
+     {
+      "t": "berulang",
+      "s": 2.609,
+      "e": 2.908
+     },
+     {
+      "t": "kali,",
+      "s": 2.908,
+      "e": 3.424
+     }
+    ]
+   },
+   {
+    "text": "tetapi tidak satu pun berhasil menembus celah itu.",
+    "s": 4.037,
+    "e": 6.598,
+    "words": [
+     {
+      "t": "tetapi",
+      "s": 4.037,
+      "e": 4.404
+     },
+     {
+      "t": "tidak",
+      "s": 4.404,
+      "e": 4.635
+     },
+     {
+      "t": "satu",
+      "s": 4.635,
+      "e": 4.893
+     },
+     {
+      "t": "pun",
+      "s": 4.893,
+      "e": 5.083
+     },
+     {
+      "t": "berhasil",
+      "s": 5.083,
+      "e": 5.531
+     },
+     {
+      "t": "menembus",
+      "s": 5.531,
+      "e": 5.912
+     },
+     {
+      "t": "celah",
+      "s": 5.912,
+      "e": 6.116
+     },
+     {
+      "t": "itu.",
+      "s": 6.116,
+      "e": 6.598
+     }
+    ]
+   }
+  ],
+  "t1_s5": [
+   {
+    "text": "Seorang penduduk lokal bernama Ephialtes menunjukkan jalan pintas di pegunungan.",
+    "s": 0.0,
+    "e": 4.214,
+    "words": [
+     {
+      "t": "Seorang",
+      "s": 0.0,
+      "e": 0.369
+     },
+     {
+      "t": "penduduk",
+      "s": 0.369,
+      "e": 0.708
+     },
+     {
+      "t": "lokal",
+      "s": 0.708,
+      "e": 1.061
+     },
+     {
+      "t": "bernama",
+      "s": 1.061,
+      "e": 1.428
+     },
+     {
+      "t": "Ephialtes",
+      "s": 1.428,
+      "e": 2.08
+     },
+     {
+      "t": "menunjukkan",
+      "s": 2.08,
+      "e": 2.638
+     },
+     {
+      "t": "jalan",
+      "s": 2.638,
+      "e": 2.909
+     },
+     {
+      "t": "pintas",
+      "s": 2.909,
+      "e": 3.371
+     },
+     {
+      "t": "di",
+      "s": 3.371,
+      "e": 3.466
+     },
+     {
+      "t": "pegunungan.",
+      "s": 3.466,
+      "e": 4.214
+     }
+    ]
+   },
+   {
+    "text": "Dengan itu,",
+    "s": 5.248,
+    "e": 6.063,
+    "words": [
+     {
+      "t": "Dengan",
+      "s": 5.248,
+      "e": 5.534
+     },
+     {
+      "t": "itu,",
+      "s": 5.534,
+      "e": 6.063
+     }
+    ]
+   },
+   {
+    "text": "Persia bisa mengepung pasukan Yunani dari belakang.",
+    "s": 6.463,
+    "e": 9.178,
+    "words": [
+     {
+      "t": "Persia",
+      "s": 6.463,
+      "e": 6.884
+     },
+     {
+      "t": "bisa",
+      "s": 6.884,
+      "e": 7.129
+     },
+     {
+      "t": "mengepung",
+      "s": 7.129,
+      "e": 7.523
+     },
+     {
+      "t": "pasukan",
+      "s": 7.523,
+      "e": 7.931
+     },
+     {
+      "t": "Yunani",
+      "s": 7.931,
+      "e": 8.338
+     },
+     {
+      "t": "dari",
+      "s": 8.338,
+      "e": 8.528
+     },
+     {
+      "t": "belakang.",
+      "s": 8.528,
+      "e": 9.178
+     }
+    ]
+   }
+  ],
+  "t1_tease": [
+   {
+    "text": "Apa yang akan dilakukan Leonidas?",
+    "s": 0.0,
+    "e": 1.949,
+    "words": [
+     {
+      "t": "Apa",
+      "s": 0.0,
+      "e": 0.291
+     },
+     {
+      "t": "yang",
+      "s": 0.291,
+      "e": 0.44
+     },
+     {
+      "t": "akan",
+      "s": 0.44,
+      "e": 0.699
+     },
+     {
+      "t": "dilakukan",
+      "s": 0.699,
+      "e": 1.147
+     },
+     {
+      "t": "Leonidas?",
+      "s": 1.147,
+      "e": 1.949
+     }
+    ]
+   },
+   {
+    "text": "Apakah ia akan mundur,",
+    "s": 2.984,
+    "e": 4.357,
+    "words": [
+     {
+      "t": "Apakah",
+      "s": 2.984,
+      "e": 3.433
+     },
+     {
+      "t": "ia",
+      "s": 3.433,
+      "e": 3.609
+     },
+     {
+      "t": "akan",
+      "s": 3.609,
+      "e": 3.813
+     },
+     {
+      "t": "mundur,",
+      "s": 3.813,
+      "e": 4.357
+     }
+    ]
+   },
+   {
+    "text": "atau tetap bertahan?",
+    "s": 4.915,
+    "e": 6.124,
+    "words": [
+     {
+      "t": "atau",
+      "s": 4.915,
+      "e": 5.2
+     },
+     {
+      "t": "tetap",
+      "s": 5.2,
+      "e": 5.445
+     },
+     {
+      "t": "bertahan?",
+      "s": 5.445,
+      "e": 6.124
+     }
+    ]
+   }
+  ],
+  "t1_close": [
+   {
+    "text": "Kita lanjut di part dua.",
+    "s": 0.0,
+    "e": 1.529,
+    "words": [
+     {
+      "t": "Kita",
+      "s": 0.0,
+      "e": 0.252
+     },
+     {
+      "t": "lanjut",
+      "s": 0.252,
+      "e": 0.659
+     },
+     {
+      "t": "di",
+      "s": 0.659,
+      "e": 0.782
+     },
+     {
+      "t": "part",
+      "s": 0.782,
+      "e": 1.013
+     },
+     {
+      "t": "dua.",
+      "s": 1.013,
+      "e": 1.529
+     }
+    ]
+   }
+  ],
+  "t2_recap": [
+   {
+    "text": "Sebelumnya,",
+    "s": 0.005,
+    "e": 0.82,
+    "words": [
+     {
+      "t": "Sebelumnya,",
+      "s": 0.005,
+      "e": 0.82
+     }
+    ]
+   },
+   {
+    "text": "tiga ratus prajurit Sparta dan sekutunya menahan pasukan Persia di celah Thermopylae,",
+    "s": 1.392,
+    "e": 5.713,
+    "words": [
+     {
+      "t": "tiga",
+      "s": 1.392,
+      "e": 1.623
+     },
+     {
+      "t": "ratus",
+      "s": 1.623,
+      "e": 1.867
+     },
+     {
+      "t": "prajurit",
+      "s": 1.867,
+      "e": 2.248
+     },
+     {
+      "t": "Sparta",
+      "s": 2.248,
+      "e": 2.683
+     },
+     {
+      "t": "dan",
+      "s": 2.683,
+      "e": 2.832
+     },
+     {
+      "t": "sekutunya",
+      "s": 2.832,
+      "e": 3.335
+     },
+     {
+      "t": "menahan",
+      "s": 3.335,
+      "e": 3.702
+     },
+     {
+      "t": "pasukan",
+      "s": 3.702,
+      "e": 4.109
+     },
+     {
+      "t": "Persia",
+      "s": 4.109,
+      "e": 4.544
+     },
+     {
+      "t": "di",
+      "s": 4.544,
+      "e": 4.639
+     },
+     {
+      "t": "celah",
+      "s": 4.639,
+      "e": 4.897
+     },
+     {
+      "t": "Thermopylae,",
+      "s": 4.897,
+      "e": 5.713
+     }
+    ]
+   },
+   {
+    "text": "hingga seorang pengkhianat menunjukkan jalan pintas.",
+    "s": 6.311,
+    "e": 8.92,
+    "words": [
+     {
+      "t": "hingga",
+      "s": 6.311,
+      "e": 6.61
+     },
+     {
+      "t": "seorang",
+      "s": 6.61,
+      "e": 6.923
+     },
+     {
+      "t": "pengkhianat",
+      "s": 6.923,
+      "e": 7.412
+     },
+     {
+      "t": "menunjukkan",
+      "s": 7.412,
+      "e": 7.969
+     },
+     {
+      "t": "jalan",
+      "s": 7.969,
+      "e": 8.254
+     },
+     {
+      "t": "pintas.",
+      "s": 8.254,
+      "e": 8.92
+     }
+    ]
+   }
+  ],
+  "t2_s6a": [
+   {
+    "text": "Sebagian besar pasukan diperintahkan mundur.",
+    "s": 0.0,
+    "e": 2.499,
+    "words": [
+     {
+      "t": "Sebagian",
+      "s": 0.0,
+      "e": 0.467
+     },
+     {
+      "t": "besar",
+      "s": 0.467,
+      "e": 0.793
+     },
+     {
+      "t": "pasukan",
+      "s": 0.793,
+      "e": 1.296
+     },
+     {
+      "t": "diperintahkan",
+      "s": 1.296,
+      "e": 1.907
+     },
+     {
+      "t": "mundur.",
+      "s": 1.907,
+      "e": 2.499
+     }
+    ]
+   }
+  ],
+  "t2_s6b": [
+   {
+    "text": "Tetapi Leonidas dan para prajuritnya memilih untuk tetap tinggal.",
+    "s": 0.0,
+    "e": 3.529,
+    "words": [
+     {
+      "t": "Tetapi",
+      "s": 0.0,
+      "e": 0.364
+     },
+     {
+      "t": "Leonidas",
+      "s": 0.364,
+      "e": 0.935
+     },
+     {
+      "t": "dan",
+      "s": 0.935,
+      "e": 1.125
+     },
+     {
+      "t": "para",
+      "s": 1.125,
+      "e": 1.288
+     },
+     {
+      "t": "prajuritnya",
+      "s": 1.288,
+      "e": 1.926
+     },
+     {
+      "t": "memilih",
+      "s": 1.926,
+      "e": 2.361
+     },
+     {
+      "t": "untuk",
+      "s": 2.361,
+      "e": 2.619
+     },
+     {
+      "t": "tetap",
+      "s": 2.619,
+      "e": 2.918
+     },
+     {
+      "t": "tinggal.",
+      "s": 2.918,
+      "e": 3.529
+     }
+    ]
+   }
+  ],
+  "t2_s7": [
+   {
+    "text": "Mereka bertempur hingga akhir,",
+    "s": 0.002,
+    "e": 1.543,
+    "words": [
+     {
+      "t": "Mereka",
+      "s": 0.002,
+      "e": 0.307
+     },
+     {
+      "t": "bertempur",
+      "s": 0.307,
+      "e": 0.752
+     },
+     {
+      "t": "hingga",
+      "s": 0.752,
+      "e": 1.002
+     },
+     {
+      "t": "akhir,",
+      "s": 1.002,
+      "e": 1.543
+     }
+    ]
+   },
+   {
+    "text": "dengan keberanian yang diingat sepanjang sejarah.",
+    "s": 2.135,
+    "e": 4.67,
+    "words": [
+     {
+      "t": "dengan",
+      "s": 2.135,
+      "e": 2.427
+     },
+     {
+      "t": "keberanian",
+      "s": 2.427,
+      "e": 2.968
+     },
+     {
+      "t": "yang",
+      "s": 2.968,
+      "e": 3.135
+     },
+     {
+      "t": "diingat",
+      "s": 3.135,
+      "e": 3.482
+     },
+     {
+      "t": "sepanjang",
+      "s": 3.482,
+      "e": 3.955
+     },
+     {
+      "t": "sejarah.",
+      "s": 3.955,
+      "e": 4.67
+     }
+    ]
+   }
+  ],
+  "t2_s8": [
+   {
+    "text": "Sparta mengirimkan pesan kepada dunia:",
+    "s": 0.0,
+    "e": 2.192,
+    "words": [
+     {
+      "t": "Sparta",
+      "s": 0.0,
+      "e": 0.442
+     },
+     {
+      "t": "mengirimkan",
+      "s": 0.442,
+      "e": 0.956
+     },
+     {
+      "t": "pesan",
+      "s": 0.956,
+      "e": 1.261
+     },
+     {
+      "t": "kepada",
+      "s": 1.261,
+      "e": 1.567
+     },
+     {
+      "t": "dunia:",
+      "s": 1.567,
+      "e": 2.192
+     }
+    ]
+   },
+   {
+    "text": "para prajuritnya telah memenuhi tugas mereka dengan setia pada hukum negeri.",
+    "s": 3.303,
+    "e": 7.097,
+    "words": [
+     {
+      "t": "para",
+      "s": 3.303,
+      "e": 3.525
+     },
+     {
+      "t": "prajuritnya",
+      "s": 3.525,
+      "e": 4.122
+     },
+     {
+      "t": "telah",
+      "s": 4.122,
+      "e": 4.345
+     },
+     {
+      "t": "memenuhi",
+      "s": 4.345,
+      "e": 4.734
+     },
+     {
+      "t": "tugas",
+      "s": 4.734,
+      "e": 5.053
+     },
+     {
+      "t": "mereka",
+      "s": 5.053,
+      "e": 5.4
+     },
+     {
+      "t": "dengan",
+      "s": 5.4,
+      "e": 5.636
+     },
+     {
+      "t": "setia",
+      "s": 5.636,
+      "e": 6.025
+     },
+     {
+      "t": "pada",
+      "s": 6.025,
+      "e": 6.261
+     },
+     {
+      "t": "hukum",
+      "s": 6.261,
+      "e": 6.553
+     },
+     {
+      "t": "negeri.",
+      "s": 6.553,
+      "e": 7.097
+     }
+    ]
+   }
+  ],
+  "t2_s9": [
+   {
+    "text": "Dan dari celah sempit itu,",
+    "s": 0.0,
+    "e": 1.466,
+    "words": [
+     {
+      "t": "Dan",
+      "s": 0.0,
+      "e": 0.245
+     },
+     {
+      "t": "dari",
+      "s": 0.245,
+      "e": 0.431
+     },
+     {
+      "t": "celah",
+      "s": 0.431,
+      "e": 0.661
+     },
+     {
+      "t": "sempit",
+      "s": 0.661,
+      "e": 0.934
+     },
+     {
+      "t": "itu,",
+      "s": 0.934,
+      "e": 1.466
+     }
+    ]
+   },
+   {
+    "text": "lahirlah legenda tentang keberanian yang tak pernah padam.",
+    "s": 2.589,
+    "e": 5.672,
+    "words": [
+     {
+      "t": "lahirlah",
+      "s": 2.589,
+      "e": 3.078
+     },
+     {
+      "t": "legenda",
+      "s": 3.078,
+      "e": 3.509
+     },
+     {
+      "t": "tentang",
+      "s": 3.509,
+      "e": 3.811
+     },
+     {
+      "t": "keberanian",
+      "s": 3.811,
+      "e": 4.385
+     },
+     {
+      "t": "yang",
+      "s": 4.385,
+      "e": 4.587
+     },
+     {
+      "t": "tak",
+      "s": 4.587,
+      "e": 4.773
+     },
+     {
+      "t": "pernah",
+      "s": 4.773,
+      "e": 5.075
+     },
+     {
+      "t": "padam.",
+      "s": 5.075,
+      "e": 5.672
+     }
+    ]
+   }
+  ]
+ }
+}

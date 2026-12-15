@@ -13,7 +13,7 @@ import data from "./audio-data.json";
 import { captionFont, rand, titleFont } from "./paper";
 
 type Word = { t: string; s: number; e: number };
-type Phrase = { text: string; s: number; e: number; words: Word[] };
+export type Phrase = { text: string; s: number; e: number; words: Word[] };
 export type LineId = keyof typeof data.lines;
 
 /** Duration of a generated audio file in seconds. */
@@ -33,7 +33,7 @@ const pagesOf = (phrases: Phrase[]) => {
 };
 
 /** A ragged edge for torn-paper strips, as a CSS clip-path. */
-const tornClip = (seed: number, jag = 7) => {
+export const tornClip = (seed: number, jag = 7) => {
   const top: string[] = [];
   const bottom: string[] = [];
   const n = 18;
@@ -47,7 +47,7 @@ const tornClip = (seed: number, jag = 7) => {
   return `polygon(${[...top, ...bottom].join(", ")})`;
 };
 
-const CaptionTrack: React.FC<{ readonly phrases: Phrase[] }> = ({
+export const CaptionTrack: React.FC<{ readonly phrases: Phrase[] }> = ({
   phrases,
 }) => {
   const frame = useCurrentFrame();
@@ -173,7 +173,10 @@ export const Sfx: React.FC<{
 export const TitleBanner: React.FC<{
   readonly part: string;
   readonly outAt: number;
-}> = ({ part, outAt }) => {
+  readonly title?: string;
+  readonly subtitle?: string;
+  readonly titleSize?: number;
+}> = ({ part, outAt, title = "PROMETHEUS", subtitle = "DAN API", titleSize = 104 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
@@ -219,13 +222,13 @@ export const TitleBanner: React.FC<{
             style={{
               fontFamily: titleFont,
               fontWeight: 700,
-              fontSize: 104,
+              fontSize: titleSize,
               letterSpacing: 6,
               color: "#3a1d0f",
               lineHeight: 1,
             }}
           >
-            PROMETHEUS
+            {title}
           </div>
           <div
             style={{
@@ -237,7 +240,7 @@ export const TitleBanner: React.FC<{
               marginTop: 12,
             }}
           >
-            DAN API
+            {subtitle}
           </div>
         </div>
       </div>
@@ -356,10 +359,12 @@ export const ToBeContinued: React.FC<{ readonly delay?: number }> = ({
   );
 };
 
-/** Closing title of Part 2: "Prometheus, Sang Pencuri Api". */
-export const EndTitle: React.FC<{ readonly delay?: number }> = ({
-  delay = 0,
-}) => {
+/** Closing title of Part 2: "Prometheus, Sang Pencuri Api" unless told otherwise. */
+export const EndTitle: React.FC<{
+  readonly delay?: number;
+  readonly title?: string;
+  readonly subtitle?: string;
+}> = ({ delay = 0, title = "PROMETHEUS", subtitle = "SANG PENCURI API" }) => {
   const frame = useCurrentFrame() - delay;
   const { fps } = useVideoConfig();
   const appear = (at: number) => ({
@@ -391,7 +396,7 @@ export const EndTitle: React.FC<{ readonly delay?: number }> = ({
           ...appear(0),
         }}
       >
-        PROMETHEUS
+        {title}
       </div>
       <div
         style={{
@@ -405,7 +410,7 @@ export const EndTitle: React.FC<{ readonly delay?: number }> = ({
           ...appear(0.6),
         }}
       >
-        SANG PENCURI API
+        {subtitle}
       </div>
     </AbsoluteFill>
   );

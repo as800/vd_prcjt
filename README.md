@@ -86,3 +86,22 @@ python3 scripts/make_paper_texture.py      # paper grain overlay
 npx remotion render PrometheusPart1 out/prometheus-part1.mp4
 npx remotion render PrometheusPart2 out/prometheus-part2.mp4
 ```
+
+## Tiga Ratus di Thermopylae (Part 1 & Part 2, 9:16)
+
+Same paper cut-out style: dry stone and earth for the pass, shadow-play silhouettes for the
+battles, golden light for Leonidas's last moments.
+
+- `ThermopylaePart1` (62.5 s): scenes 1-5 (the army, the narrow pass, King Leonidas, two days of
+  defence, the betrayal), the question "Apa yang akan dilakukan Leonidas?", then "Kita lanjut Part 2".
+- `ThermopylaePart2` (61 s): short recap, then scenes 6-9 (the decision, the last stand, the
+  tribute, the closing title). Leonidas's face is held in silence after his decision.
+
+The narrator is a deep male voice (id-ID-ArdiNeural), slower towards the end. Names are respelled
+for the voice only (Zerkses, Termopilai, Efi-altes); captions keep the usual spelling.
+
+```console
+python3 scripts/make_audio_thermopylae.py   # narration, music and sound effects
+npx remotion render ThermopylaePart1 out/thermopylae-part1.mp4
+npx remotion render ThermopylaePart2 out/thermopylae-part2.mp4
+```
