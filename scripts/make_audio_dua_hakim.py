@@ -36,27 +36,31 @@ ARDI = "id-ID-ArdiNeural"
 # The formant factor resamples the voice (asetrate) and restores its tempo, so the throat
 # sounds bigger (<1) or smaller (>1) without changing timing.
 CHARACTERS = {
-    # Storyteller: warm and close.
-    "narator": (GADIS, "-8%", "+0Hz", 1.0,
-                "highpass=f=70,equalizer=f=220:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.5:g=1.5,"
+    # Storyteller: warm and close, pitched a little low.
+    "narator": (GADIS, "-8%", "-14Hz", 0.95,
+                "highpass=f=60,equalizer=f=200:t=q:w=1:g=3,equalizer=f=3500:t=q:w=1.5:g=1,"
                 "acompressor=threshold=-22dB:ratio=3:attack=5:release=150:makeup=2"),
-    # Nabi Dawud: king and judge, deep and unhurried.
-    "dawud": (ARDI, "-12%", "-3Hz", 0.9,
-              "highpass=f=60,equalizer=f=160:t=q:w=1:g=3,equalizer=f=3000:t=q:w=1:g=-1,"
-              "acompressor=threshold=-21dB:ratio=3:attack=8:release=180:makeup=2"),
+    # Nabi Dawud: king and judge, very deep, slow and full.
+    "dawud": (ARDI, "-14%", "-10Hz", 0.85,
+              "highpass=f=50,equalizer=f=130:t=q:w=1:g=5,equalizer=f=2600:t=q:w=1:g=-2,"
+              "acompressor=threshold=-21dB:ratio=3:attack=8:release=200:makeup=2"),
     # Sulaiman: young, calm and clear.
     "sulaiman": (ARDI, "-7%", "+1Hz", 1.0,
                  "highpass=f=90,equalizer=f=2800:t=q:w=1:g=2,"
                  "acompressor=threshold=-22dB:ratio=2.5:attack=6:release=150:makeup=2"),
-    # Pak Hamid: older farmer, lower and a little rough.
-    "hamid": (ARDI, "-5%", "-7Hz", 0.94,
-              "highpass=f=80,lowpass=f=7000,equalizer=f=300:t=q:w=1:g=2,equalizer=f=1200:t=q:w=1:g=2,"
+    # Pak Hamid: an old farmer. Thin, nasal and a little shaky, nothing like the king.
+    "hamid": (ARDI, "-2%", "+6Hz", 0.98,
+              "vibrato=f=5.5:d=0.06,highpass=f=190,lowpass=f=5200,equalizer=f=1400:t=q:w=1:g=5,"
+              "equalizer=f=250:t=q:w=1:g=-4,"
               "acompressor=threshold=-20dB:ratio=3.5:attack=4:release=120:makeup=2"),
     # Pak Yusuf: the shepherd, younger and lighter.
     "yusuf": (ARDI, "-3%", "+3Hz", 1.07,
               "highpass=f=110,equalizer=f=1800:t=q:w=1:g=2,"
               "acompressor=threshold=-22dB:ratio=3:attack=5:release=120:makeup=2"),
 }
+
+# Words the voices should say the Arabic way (text on screen keeps the usual spelling).
+SAY_AS = [("Allah", "Alloh")]
 
 # Rooms: a hint of space so voices belong to the scene.
 ROOMS = {
@@ -261,6 +265,8 @@ def make_voices():
         parts, segs, cursor = [], [], 0.0
         for si, (text, pause, seg_rate, say) in enumerate(sentences):
             say = say or text
+            for word, spoken in SAY_AS:
+                say = re.sub(rf"\b{word}\b", spoken, say)
             words = asyncio.run(tts(voice, seg_rate or rate, pitch, say, tmp))
             x = decode(tmp)
             a, b = lead_trail(x)
