@@ -38,7 +38,7 @@ writeFileSync(
 
 const NAMES: Record<string, string> = {
   dawud: "Nabi Dawud",
-  sulaiman: "Sulaiman",
+  sulaiman: "Nabi Sulaiman",
   hamid: "Pak Hamid",
   yusuf: "Pak Yusuf",
 };
