@@ -101,9 +101,10 @@ export const RecapScene: React.FC = () => {
       ) : null}
       <TitleBanner part="PART 2" outAt={3.0 * fps} title="TIGA RATUS" subtitle="DI THERMOPYLAE" titleSize={100} />
       <Narration line="t2_recap" from={Math.round(N * fps)} />
-      <Sfx name="mus_pass" volume={interpolate(t, [0, 0.8, traitor, traitor + 0.8], [0, 0.3, 0.3, 0], CL)} />
+      <Sfx name="mus_pass" volume={interpolate(t, [0, 0.3, traitor, traitor + 0.8], [0.1, 0.3, 0.3, 0], CL)} />
+      <Sfx name="sfx_wind_hot" volume={interpolate(t, [0, traitor, traitor + 0.8], [0.32, 0.22, 0], CL)} />
       <Sfx name="mus_tense" from={Math.round(traitor * fps)} volume={interpolate(t, [traitor, traitor + 0.6, T2.recap - TR, T2.recap], [0, 0.3, 0.3, 0], CL)} />
-      <Sfx name="sfx_shields" from={Math.round(1.2 * fps)} volume={0.4} />
+      <Sfx name="sfx_shields" from={Math.round(0.1 * fps)} volume={0.45} />
       <Sfx name="sfx_paper" from={Math.round(traitor * fps)} volume={0.45} />
     </AbsoluteFill>
   );
