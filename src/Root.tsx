@@ -4,6 +4,7 @@ import { NemesisAjax } from "./Nemesis/NemesisAjax";
 import { DuaHakim } from "./DuaHakim/DuaHakim";
 import { TIMELINE } from "./DuaHakim/timeline";
 import { DuaHakimThumbnail } from "./DuaHakim/Thumbnail";
+import { calculateShortMetadata, DuaHakimShort } from "./DuaHakim/Short";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -19,6 +20,25 @@ export const RemotionRoot: React.FC = () => {
         fps={TIMELINE.fps}
         width={1920}
         height={1080}
+        defaultProps={{ musik: true }}
+      />
+      <Composition
+        id="DuaHakimShort"
+        component={DuaHakimShort}
+        calculateMetadata={calculateShortMetadata}
+        durationInFrames={600}
+        fps={TIMELINE.fps}
+        width={1080}
+        height={1920}
+        defaultProps={{ part: 1, musik: true }}
+      />
+      <Composition
+        id="DuaHakimVertikal"
+        component={DuaHakim}
+        durationInFrames={TIMELINE.durationInFrames}
+        fps={TIMELINE.fps}
+        width={1080}
+        height={1920}
         defaultProps={{ musik: true }}
       />
       <Still

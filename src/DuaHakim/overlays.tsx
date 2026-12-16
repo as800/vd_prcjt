@@ -9,7 +9,14 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Goat, GOAT_COLORS, Grapes, HAMID, Person, YUSUF } from "./characters";
-import { PaperDefs, clamp, textFont, titleFont, verseFont } from "./paper";
+import {
+  PaperDefs,
+  clamp,
+  textFont,
+  titleFont,
+  useVertical,
+  verseFont,
+} from "./paper";
 import type { SceneTiming } from "./plan";
 import { audioData } from "./timeline";
 import { LUSH, VineRow } from "./scenery";
@@ -51,6 +58,7 @@ const Subtitles: React.FC<{
 }> = ({ scene, skip }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vertical = useVertical();
   const line = scene.lines.find(
     (l) =>
       !skip.includes(l.id) &&
@@ -75,16 +83,17 @@ const Subtitles: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        justifyContent: "flex-end",
+        justifyContent: vertical ? "flex-start" : "flex-end",
         alignItems: "center",
         paddingBottom: 46,
+        paddingTop: vertical ? 330 : 0,
         opacity,
       }}
     >
       <div
         style={{
           position: "relative",
-          maxWidth: 1480,
+          maxWidth: vertical ? 960 : 1480,
           backgroundColor: "#fbf3df",
           padding: speaker ? "26px 46px 20px" : "20px 46px",
           borderRadius: 8,
@@ -126,7 +135,7 @@ const Subtitles: React.FC<{
           style={{
             fontFamily: textFont,
             fontWeight: 800,
-            fontSize: 42,
+            fontSize: vertical ? 46 : 42,
             lineHeight: 1.28,
             color: "#3a2616",
             textAlign: "center",
@@ -186,6 +195,7 @@ export const TitleCard: React.FC<{
   readonly out: number;
 }> = ({ at, out }) => {
   const frame = useCurrentFrame();
+  const vertical = useVertical();
   const drop = interpolate(frame - at, [0, 26], [-520, 0], {
     ...clamp,
     easing: Easing.bezier(0.2, 1.3, 0.4, 1),
@@ -195,10 +205,13 @@ export const TitleCard: React.FC<{
     easing: Easing.in(Easing.cubic),
   });
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 120 }}>
+    <AbsoluteFill
+      style={{ alignItems: "center", paddingTop: vertical ? 470 : 120 }}
+    >
       <div
         style={{
           translate: `0px ${drop + leave}px`,
+          scale: vertical ? "0.86" : undefined,
           rotate: `${Math.sin(frame / 30) * 0.6}deg`,
           display: "flex",
           flexDirection: "column",
@@ -377,18 +390,27 @@ export const IdeaCards: React.FC<{
     clamp,
   );
   const walk = frame / 7;
+  const vertical = useVertical();
+  const arrow = (at: number) => (vertical ? null : <Arrow at={at} />);
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: `rgba(25,16,30,${dim})` }} />
-      <AbsoluteFill style={{ alignItems: "center", paddingTop: 130 }}>
+      <AbsoluteFill
+        style={{ alignItems: "center", paddingTop: vertical ? 700 : 130 }}
+      >
         <div
           style={{
             display: "flex",
             flexDirection: "row",
+            flexWrap: vertical ? "wrap" : "nowrap",
+            justifyContent: "center",
+            width: vertical ? 860 : undefined,
+            rowGap: 34,
             alignItems: "center",
-            gap: 14,
+            gap: vertical ? 34 : 14,
             opacity: 1 - leave,
             translate: `0px ${leave * -80}px`,
+            scale: vertical ? "1.12" : undefined,
           }}
         >
           <Card at={starts[0]} index={0} label="Kambing dititipkan sementara">
@@ -412,7 +434,7 @@ export const IdeaCards: React.FC<{
               seed={3}
             />
           </Card>
-          <Arrow at={starts[1]} />
+          {arrow(starts[1])}
           <Card
             at={starts[1]}
             index={1}
@@ -441,7 +463,7 @@ export const IdeaCards: React.FC<{
             <Goat x={190} y={222} s={0.24} kid seed={6} />
             <Goat x={305} y={226} s={0.22} kid color="#c69a6a" seed={7} flip />
           </Card>
-          <Arrow at={starts[2]} />
+          {arrow(starts[2])}
           <Card at={starts[2]} index={2} label="Pak Yusuf merawat kebun">
             <VineRow
               x0={140}
@@ -472,7 +494,7 @@ export const IdeaCards: React.FC<{
               />
             ))}
           </Card>
-          <Arrow at={starts[3]} />
+          {arrow(starts[3])}
           <Card at={starts[3]} index={3} label="Kambing kembali ke pemiliknya">
             <Grapes x={330} y={40} s={0.9} />
             <Goat
@@ -508,6 +530,7 @@ export const IdeaCards: React.FC<{
 
 export const Verse: React.FC<{ readonly at: number }> = ({ at }) => {
   const frame = useCurrentFrame();
+  const vertical = useVertical();
   const o = interpolate(frame - at, [0, 24], [0, 1], clamp);
   const y = interpolate(frame - at, [0, 30], [40, 0], {
     ...clamp,
@@ -521,10 +544,10 @@ export const Verse: React.FC<{ readonly at: number }> = ({ at }) => {
       <div
         style={{
           translate: `0px ${y}px`,
-          width: 1320,
+          width: vertical ? 940 : 1320,
           backgroundColor: "#f8ecd0",
           borderRadius: 12,
-          padding: "60px 90px 54px",
+          padding: vertical ? "56px 60px 50px" : "60px 90px 54px",
           boxShadow:
             "0 20px 40px rgba(20,10,0,0.5), inset 0 0 0 3px rgba(199,149,79,0.55)",
           textAlign: "center",

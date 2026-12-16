@@ -312,17 +312,56 @@ const CamContext = createContext<Cam>({ x: 960, y: 540, z: 1 });
  * looks at and its zoom; each <Layer> moves with it by its own depth, so
  * near layers slide past far ones like a paper diorama.
  */
+/** True when the video is portrait (the Shorts cut). */
+export const useVertical = (): boolean => {
+  const { width, height } = useVideoConfig();
+  return height > width;
+};
+
+/** Width of the 1920x1080 stage that a portrait frame shows. */
+export const V_WIDTH = 760;
+const V_Y = 560;
+
+/**
+ * Horizontal focus for the portrait cut, in stage units: the scene's camera
+ * works in the full 16:9 stage and the portrait frame is a window over it.
+ * Keyframes are [frame, vx]; consecutive keys on neighbouring frames cut.
+ */
+export const vAt = (
+  frame: number,
+  keys: ReadonlyArray<readonly [number, number]>,
+): number => {
+  if (keys.length === 1 || frame <= keys[0][0]) {
+    return keys[0][1];
+  }
+  for (let i = 1; i < keys.length; i++) {
+    const [f1, v1] = keys[i];
+    const [f0, v0] = keys[i - 1];
+    if (frame <= f1) {
+      return ease(frame, [f0, f1], [v0, v1]);
+    }
+  }
+  return keys[keys.length - 1][1];
+};
+
 export const Stage: React.FC<{
   readonly cam?: Cam;
   readonly children: React.ReactNode;
   readonly opacity?: number;
-}> = ({ cam = { x: 960, y: 540, z: 1 }, children, opacity }) => {
+  /** Portrait cut only: where the window sits, left (-) or right (+). */
+  readonly vx?: number;
+}> = ({ cam = { x: 960, y: 540, z: 1 }, children, opacity, vx = 0 }) => {
   const { width, height } = useVideoConfig();
+  const vh = (V_WIDTH * height) / width;
+  const viewBox =
+    height > width
+      ? `${960 - V_WIDTH / 2 + vx} ${V_Y - vh / 2} ${V_WIDTH} ${vh}`
+      : "0 0 1920 1080";
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 1920 1080"
+      viewBox={viewBox}
       style={{ position: "absolute", opacity }}
     >
       <PaperDefs />

@@ -22,6 +22,7 @@ import {
   Lift,
   Paper,
   Stage,
+  vAt,
   camAt,
   clamp,
   ease,
@@ -402,6 +403,13 @@ export const KebunScene: React.FC = () => {
     [m.kawanan, 1180, 580, 1.12],
     [m.end, 1360, 570, 1.14],
   ]);
+  // Portrait cut: from Pak Hamid across to the herd on the hill.
+  const vx = vAt(frame, [
+    [m.kawanan - 1, 0],
+    [m.kawanan, -420],
+    [m.kawanan + 46, -420],
+    [m.kawanan + 100, 620],
+  ]);
   // Birds fall silent through the night.
   const birdsVolume = (f: number) => {
     const p = (f - m.rusak) / (m.n02_rusak - m.rusak);
@@ -410,7 +418,7 @@ export const KebunScene: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#b8946a" }}>
       {closeup < 1 ? (
-        <Stage cam={cam}>
+        <Stage cam={cam} vx={vx}>
           <Garden
             sky={sky}
             st={st}
@@ -1001,9 +1009,19 @@ export const KeputusanScene: React.FC = () => {
     [m.jabat + 70, 740, 660, 1.42],
     [m.end, 1000, 660, 1.2],
   ]);
+  // Portrait cut: Dawud, then whoever he speaks to.
+  const vx = vAt(frame, [
+    [0, 400],
+    [toHamid - 10, 400],
+    [toHamid + 14, -60],
+    [toYusuf - 12, -60],
+    [toYusuf + 14, -420],
+    [m.d09_hamid - 1, -420],
+    [m.d09_hamid, 0],
+  ]);
   return (
     <AbsoluteFill style={{ backgroundColor: "#d6b584" }}>
-      <Stage cam={cam}>
+      <Stage cam={cam} vx={vx}>
         <Hall
           armrest={sit > 0.5}
           throneSeat={
@@ -1142,6 +1160,13 @@ export const PulihScene: React.FC = () => {
     [m.berbagi + 50, 1040, 640, 1.38],
     [m.end, 1040, 630, 1.48],
   ]);
+  // Portrait cut: visit Pak Hamid and the goats while the garden grows.
+  const vx = vAt(frame, [
+    [m.tumbuh, 0],
+    [m.tumbuh + 30, -560],
+    [m.n07_kembali - 24, -560],
+    [m.n07_kembali + 10, 0],
+  ]);
   const drops = (x: number) =>
     Array.from({ length: 7 }, (_, i) => (
       <circle
@@ -1155,7 +1180,7 @@ export const PulihScene: React.FC = () => {
     ));
   return (
     <AbsoluteFill style={{ backgroundColor: "#8ec5e0" }}>
-      <Stage cam={cam}>
+      <Stage cam={cam} vx={vx}>
         <Garden sky={sky} st={st} sunX={sunX} sunY={sunY} moon={moon}>
           {/* Pak Hamid with the goats: milk, and the kids that are now his */}
           {ADULTS_HAMID.map(([gx, gy], i) => {

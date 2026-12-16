@@ -88,3 +88,15 @@ npx remotion render DuaHakim out/dua-hakim/DuaHakim.mp4
 npx remotion render DuaHakim out/dua-hakim/DuaHakim-tanpa-musik.mp4 --props='{"musik":false}'
 npx remotion still DuaHakimThumbnail out/dua-hakim/thumbnail.jpg --scale=0.6667
 ```
+
+Shorts: the same story as portrait parts of at most 20 s (`DuaHakimShort`, 1080x1920,
+props `{"part": n, "musik": bool}`). `src/DuaHakim/shorts.ts` splits the timeline only
+where nobody speaks; each part but the last ends on a frozen "Bersambung…" card. The
+portrait frame is a window over the 16:9 stage (`Stage`'s `vx` pans it per shot), and
+the subtitles, title, idea cards and verse switch to portrait layouts.
+`DuaHakimVertikal` is the whole story in portrait, for previewing.
+
+```console
+node scripts/render_dua_hakim_shorts.mjs        # all parts -> out/dua-hakim/shorts/ (with and without music)
+node scripts/render_dua_hakim_shorts.mjs 3 4    # only some parts
+```
