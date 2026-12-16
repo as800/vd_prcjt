@@ -1,0 +1,231 @@
+{
+  "n00_judul": {
+    "who": "narator",
+    "dur": 2.067,
+    "speech": 2.041,
+    "segs": [
+      { "s": 0, "text": "Cahaya di Langit Keempat.", "t0": 0.0, "t1": 2.041 }
+    ]
+  },
+  "n01_zaman": {
+    "who": "narator",
+    "dur": 4.772,
+    "speech": 4.724,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Di zaman dahulu, hidup seorang hamba Allah bernama Idris.",
+        "t0": 0.0,
+        "t1": 4.724
+      }
+    ]
+  },
+  "n02_tekun": {
+    "who": "narator",
+    "dur": 10.902,
+    "speech": 10.865,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Ia dikenal sabar, rajin beribadah, dan tekun belajar.",
+        "t0": 0.0,
+        "t1": 5.324
+      },
+      {
+        "s": 1,
+        "text": "Ia percaya bahwa ilmu harus dicatat agar bermanfaat bagi orang sesudahnya.",
+        "t0": 5.324,
+        "t1": 10.865
+      }
+    ]
+  },
+  "n03_riwayat": {
+    "who": "narator",
+    "dur": 14.832,
+    "speech": 14.807,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Dalam riwayat yang disampaikan para ulama tafsir,",
+        "t0": 0.0,
+        "t1": 3.576
+      },
+      {
+        "s": 0,
+        "text": "ia juga disebut sebagai orang yang pertama menulis dengan pena.",
+        "t0": 3.576,
+        "t1": 8.327
+      },
+      {
+        "s": 1,
+        "text": "Namun, kisah ini berasal dari riwayat,",
+        "t0": 8.327,
+        "t1": 11.87
+      },
+      {
+        "s": 1,
+        "text": "bukan dari teks Al-Qur'an itu sendiri.",
+        "t0": 11.87,
+        "t1": 14.807
+      }
+    ]
+  },
+  "n04_quran": {
+    "who": "narator",
+    "dur": 10.347,
+    "speech": 10.32,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Al-Qur'an menyebut Idris dalam surah Maryam sebagai seorang yang benar dan seorang nabi.",
+        "t0": 0.0,
+        "t1": 6.247
+      },
+      {
+        "s": 1,
+        "text": "Allah menyebutkan bahwa Idris diangkat ke tempat yang tinggi.",
+        "t0": 6.247,
+        "t1": 10.32
+      }
+    ]
+  },
+  "i01_idris": {
+    "who": "idris",
+    "dur": 3.968,
+    "speech": 3.745,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Jika ini jalan-Mu, aku menerimanya dengan sabar.",
+        "t0": 0.0,
+        "t1": 3.745
+      }
+    ],
+    "env": [
+      0.0, 0.26, 0.29, 0.28, 0.47, 0.64, 0.45, 0.36, 0.66, 0.83, 0.69, 0.59,
+      0.7, 0.85, 0.94, 0.99, 1.0, 0.94, 0.69, 0.39, 0.44, 0.76, 0.84, 0.69, 0.6,
+      0.58, 0.53, 0.43, 0.34, 0.38, 0.52, 0.65, 0.73, 0.72, 0.6, 0.48, 0.44,
+      0.51, 0.64, 0.82, 0.96, 0.95, 0.7, 0.31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.72, 0.78, 0.45, 0.16, 0.34,
+      0.78, 0.99, 1.0, 1.0, 1.0, 0.97, 0.88, 0.74, 0.68, 0.7, 0.7, 0.73, 0.8,
+      0.82, 0.81, 0.82, 0.84, 0.88, 0.93, 0.94, 0.83, 0.65, 0.62, 0.66, 0.62,
+      0.59, 0.56, 0.52, 0.43, 0.31, 0.28, 0.35, 0.46, 0.52, 0.48, 0.41, 0.39,
+      0.42, 0.49, 0.53, 0.48, 0.39, 0.26, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0
+    ]
+  },
+  "n05_isra": {
+    "who": "narator",
+    "dur": 9.758,
+    "speech": 9.711,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Dalam perjalanan malam Isra' Mi'raj,",
+        "t0": 0.0,
+        "t1": 3.184
+      },
+      {
+        "s": 0,
+        "text": "Nabi Muhammad ﷺ naik melewati berlapis-lapis langit.",
+        "t0": 3.184,
+        "t1": 9.711
+      }
+    ]
+  },
+  "n06_hadis": {
+    "who": "narator",
+    "dur": 9.104,
+    "speech": 9.055,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Hadis yang diriwayatkan Imam Muslim, dari Anas bin Malik,",
+        "t0": 0.0,
+        "t1": 4.586
+      },
+      {
+        "s": 0,
+        "text": "mencatat bahwa di langit keempat beliau bertemu dengan Nabi Idris.",
+        "t0": 4.586,
+        "t1": 9.055
+      }
+    ]
+  },
+  "m01_malaikat": {
+    "who": "malaikat",
+    "dur": 4.721,
+    "speech": 4.274,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Selamat datang, wahai saudara yang shalih dan nabi yang shalih.",
+        "t0": 0.0,
+        "t1": 4.274
+      }
+    ],
+    "env": [
+      0.0, 0.0, 0.25, 0.47, 0.69, 0.81, 0.83, 0.84, 0.87, 0.83, 0.59, 0.36,
+      0.35, 0.52, 0.65, 0.58, 0.35, 0.13, 0.2, 0.49, 0.65, 0.7, 0.81, 0.94, 1.0,
+      0.91, 0.6, 0.23, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.32, 0.62, 0.82, 0.81, 0.75, 0.85, 0.97, 1.0, 0.93, 0.74, 0.6,
+      0.68, 0.89, 0.96, 0.84, 0.67, 0.66, 0.74, 0.66, 0.57, 0.6, 0.6, 0.57,
+      0.58, 0.59, 0.51, 0.34, 0.24, 0.39, 0.75, 0.94, 0.9, 0.81, 0.81, 0.89,
+      0.92, 0.93, 0.92, 0.69, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.27, 0.46, 0.64, 0.88, 1.0, 1.0, 0.99, 0.98, 0.99, 0.99,
+      0.89, 0.7, 0.65, 0.82, 0.96, 0.96, 0.88, 0.74, 0.6, 0.43, 0.28, 0.31,
+      0.48, 0.59, 0.54, 0.42, 0.36, 0.36, 0.34, 0.27, 0.2, 0.13, 0.0, 0.0, 0.0,
+      0.0
+    ]
+  },
+  "n07_sambut": {
+    "who": "narator",
+    "dur": 11.459,
+    "speech": 11.425,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Dalam hadis itu, Idris menyambut dengan penuh kehangatan.",
+        "t0": 0.0,
+        "t1": 5.06
+      },
+      {
+        "s": 1,
+        "text": "Perjumpaan ini menjadi tanda kedekatan para nabi yang hidup dalam kesabaran dan ketaatan.",
+        "t0": 5.06,
+        "t1": 11.425
+      }
+    ]
+  },
+  "n08_pelajaran": {
+    "who": "narator",
+    "dur": 13.068,
+    "speech": 13.022,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Kisah Idris mengajarkan bahwa ilmu yang dicatat dan diamalkan dapat menjadi cahaya bagi banyak orang.",
+        "t0": 0.0,
+        "t1": 7.401
+      },
+      {
+        "s": 1,
+        "text": "Kesabaran dan ketekunan membawa seseorang kepada kedudukan yang tinggi di sisi Allah.",
+        "t0": 7.401,
+        "t1": 13.022
+      }
+    ]
+  },
+  "n09_penutup": {
+    "who": "narator",
+    "dur": 3.447,
+    "speech": 3.411,
+    "segs": [
+      {
+        "s": 0,
+        "text": "Dan Kami telah mengangkatnya ke tempat yang tinggi.",
+        "t0": 0.0,
+        "t1": 3.411
+      }
+    ]
+  }
+}

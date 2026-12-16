@@ -11,33 +11,46 @@ import {
 import { Goat, GOAT_COLORS, Grapes, HAMID, Person, YUSUF } from "./characters";
 import {
   PaperDefs,
+  arabicFont,
   clamp,
   textFont,
   titleFont,
   useVertical,
   verseFont,
 } from "./paper";
-import type { SceneTiming } from "./plan";
+import type { AudioData, SceneTiming } from "./plan";
 import { audioData } from "./timeline";
 import { LUSH, VineRow } from "./scenery";
 
 /* ================================================================ voices + subtitles */
 
-const SPEAKERS: Record<
-  string,
-  { readonly name: string; readonly color: string }
-> = {
+const SPEAKERS: Speakers = {
   dawud: { name: "Nabi Dawud", color: "#4b3a7a" },
   sulaiman: { name: "Nabi Sulaiman", color: "#2f6f73" },
   hamid: { name: "Pak Hamid", color: "#8a6232" },
   yusuf: { name: "Pak Yusuf", color: "#36668f" },
 };
 
+export type Speakers = Record<
+  string,
+  { readonly name: string; readonly color: string }
+>;
+
 /** The scene's voice lines on the timeline, with their subtitles. */
 export const Voices: React.FC<{
   readonly scene: SceneTiming;
   readonly noSubtitles?: readonly string[];
-}> = ({ scene, noSubtitles = [] }) => (
+  /** Another film's recorded lines, their folder in public/, and its cast. */
+  readonly audio?: AudioData;
+  readonly dir?: string;
+  readonly speakers?: Speakers;
+}> = ({
+  scene,
+  noSubtitles = [],
+  audio = audioData,
+  dir = "dua-hakim",
+  speakers = SPEAKERS,
+}) => (
   <>
     {scene.lines.map((l) => (
       <Audio
@@ -45,17 +58,24 @@ export const Voices: React.FC<{
         name={l.id}
         from={l.from}
         durationInFrames={l.dur + 6}
-        src={staticFile(`dua-hakim/${l.id}.mp3`)}
+        src={staticFile(`${dir}/${l.id}.mp3`)}
       />
     ))}
-    <Subtitles scene={scene} skip={noSubtitles} />
+    <Subtitles
+      scene={scene}
+      skip={noSubtitles}
+      audio={audio}
+      speakers={speakers}
+    />
   </>
 );
 
 const Subtitles: React.FC<{
   readonly scene: SceneTiming;
   readonly skip: readonly string[];
-}> = ({ scene, skip }) => {
+  readonly audio: AudioData;
+  readonly speakers: Speakers;
+}> = ({ scene, skip, audio, speakers }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const vertical = useVertical();
@@ -63,12 +83,12 @@ const Subtitles: React.FC<{
     (l) =>
       !skip.includes(l.id) &&
       frame >= l.from &&
-      frame < l.from + audioData[l.id].speech * fps + 8,
+      frame < l.from + audio[l.id].speech * fps + 8,
   );
   if (!line) {
     return null;
   }
-  const data = audioData[line.id];
+  const data = audio[line.id];
   const t = (frame - line.from) / fps;
   const seg =
     [...data.segs].reverse().find((s) => s.t0 <= t + 0.05) ?? data.segs[0];
@@ -79,7 +99,7 @@ const Subtitles: React.FC<{
     [0, 1, 1, 0],
     clamp,
   );
-  const speaker = SPEAKERS[data.who];
+  const speaker = speakers[data.who];
   return (
     <AbsoluteFill
       style={{
@@ -133,7 +153,7 @@ const Subtitles: React.FC<{
         ) : null}
         <div
           style={{
-            fontFamily: textFont,
+            fontFamily: `${textFont}, ${arabicFont}`,
             fontWeight: 800,
             fontSize: vertical ? 46 : 42,
             lineHeight: 1.28,

@@ -4,6 +4,9 @@ import { NemesisAjax } from "./Nemesis/NemesisAjax";
 import { DuaHakim } from "./DuaHakim/DuaHakim";
 import { TIMELINE } from "./DuaHakim/timeline";
 import { DuaHakimThumbnail } from "./DuaHakim/Thumbnail";
+import { LangitKeempat } from "./LangitKeempat/LangitKeempat";
+import { LangitKeempatThumbnail } from "./LangitKeempat/Thumbnail";
+import { TIMELINE as LANGIT } from "./LangitKeempat/timeline";
 import { calculateShortMetadata, DuaHakimShort } from "./DuaHakim/Short";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
@@ -21,6 +24,21 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         defaultProps={{ musik: true }}
+      />
+      <Composition
+        id="LangitKeempat"
+        component={LangitKeempat}
+        durationInFrames={LANGIT.durationInFrames}
+        fps={LANGIT.fps}
+        width={1920}
+        height={1080}
+        defaultProps={{ musik: true }}
+      />
+      <Still
+        id="LangitKeempatThumbnail"
+        component={LangitKeempatThumbnail}
+        width={1920}
+        height={1080}
       />
       <Composition
         id="DuaHakimShort"

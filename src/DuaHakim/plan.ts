@@ -140,10 +140,14 @@ export type Timeline = {
   readonly scenes: readonly SceneTiming[];
 };
 
-export const computeTimeline = (audio: AudioData, fps: number): Timeline => {
+export const computeTimeline = (
+  audio: AudioData,
+  fps: number,
+  plans: readonly ScenePlan[] = SCENES,
+): Timeline => {
   const scenes: SceneTiming[] = [];
   let from = 0;
-  for (const plan of SCENES) {
+  for (const plan of plans) {
     let t = 0;
     const marks: Record<string, number> = {};
     const lines: { id: string; from: number; dur: number }[] = [];

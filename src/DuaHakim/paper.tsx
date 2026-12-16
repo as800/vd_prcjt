@@ -14,6 +14,8 @@ import { loadFont } from "@remotion/fonts";
 export const titleFont = "Fredoka";
 export const textFont = "Nunito";
 export const verseFont = "Lora";
+/** Arabic script (ﷺ, Quran verses). */
+export const arabicFont = "Amiri";
 loadFont({
   family: titleFont,
   url: staticFile("fonts/fredoka-latin-700-normal.woff2"),
@@ -44,6 +46,19 @@ loadFont({
   family: verseFont,
   url: staticFile("fonts/lora-latin-600-normal.woff2"),
   weight: "600",
+});
+loadFont({
+  family: arabicFont,
+  url: staticFile("fonts/amiri-arabic-400-normal.woff2"),
+  weight: "400",
+  unicodeRange:
+    "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC",
+});
+loadFont({
+  family: arabicFont,
+  url: staticFile("fonts/amiri-latin-400-normal.woff2"),
+  weight: "400",
+  unicodeRange: "U+0000-00FF",
 });
 
 /* ------------------------------------------------------------ maths */

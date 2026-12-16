@@ -596,6 +596,8 @@ def section(mood, sec, seed):
                 note = ney(scale[int(idx)] , dur + 0.4) * 0.16
                 put_st = stereo(note, 0.42)
                 s = int(tp * SR)
+                if s >= n:
+                    break
                 e = min(n, s + len(put_st))
                 out[s:e] += put_st[: e - s]
                 tp += dur

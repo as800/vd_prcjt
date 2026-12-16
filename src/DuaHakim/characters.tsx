@@ -64,8 +64,8 @@ export type PersonProps = {
   /** Faces left when true. */
   readonly flip?: boolean;
   readonly pal: Palette;
-  readonly headwear?: "turban" | "keffiyeh" | "helmet";
-  readonly beard?: "full" | "short";
+  readonly headwear?: "turban" | "keffiyeh" | "helmet" | "cap";
+  readonly beard?: "full" | "short" | "none";
   /** 0..1 mouth opening (lip sync). */
   readonly mouth?: number;
   readonly mood?: "neutral" | "sad" | "happy" | "worried" | "bitter";
@@ -84,7 +84,7 @@ export type PersonProps = {
   readonly walk?: number;
   readonly staff?: "crook" | "spear";
   /** Something held in the front hand. */
-  readonly holding?: "leaf" | "grapes" | "scroll" | "pail" | "can";
+  readonly holding?: "leaf" | "grapes" | "scroll" | "pail" | "can" | "pen";
   readonly silhouette?: boolean;
   /** Glow behind a silhouette, 0..1. */
   readonly glow?: number;
@@ -181,6 +181,23 @@ const Held: React.FC<{
           d="M 8 0 L 40 0 M 8 9 L 36 9 M 8 18 L 42 18"
           stroke="#6b5136"
           strokeWidth={2}
+        />
+      </g>
+    );
+  }
+  if (what === "pen") {
+    // A reed pen (qalam), held between the fingers, nib down.
+    return (
+      <g transform="rotate(-35)">
+        <path
+          d="M -2 14 L 4 -46"
+          stroke={dark ? SILHOUETTE : "#a8834f"}
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+        <path
+          d="M -4 12 L 0 24 L 2 13 Z"
+          fill={dark ? SILHOUETTE : "#2a1d14"}
         />
       </g>
     );
@@ -317,15 +334,17 @@ export const Person: React.FC<PersonProps> = ({
         <ellipse cx={-1} cy={-265} rx={6} ry={9} fill="rgba(0,0,0,0.12)" />
       ) : null}
       {/* Beard */}
-      <Cut
-        d={
-          beard === "full"
-            ? "M -6 -266 C -4 -236 8 -222 22 -220 C 36 -222 42 -236 40 -252 L 31 -256 C 24 -250 14 -252 6 -260 Z"
-            : "M -4 -264 C -2 -244 10 -234 22 -233 C 34 -234 39 -242 39 -252 L 31 -256 C 24 -251 14 -252 6 -260 Z"
-        }
-        fill={c(pal.beard)}
-        edge={!dark}
-      />
+      {beard === "none" ? null : (
+        <Cut
+          d={
+            beard === "full"
+              ? "M -6 -266 C -4 -236 8 -222 22 -220 C 36 -222 42 -236 40 -252 L 31 -256 C 24 -250 14 -252 6 -260 Z"
+              : "M -4 -264 C -2 -244 10 -234 22 -233 C 34 -234 39 -242 39 -252 L 31 -256 C 24 -251 14 -252 6 -260 Z"
+          }
+          fill={c(pal.beard)}
+          edge={!dark}
+        />
+      )}
       {!dark ? (
         <>
           {/* Face */}
@@ -346,10 +365,12 @@ export const Person: React.FC<PersonProps> = ({
             fill="none"
             strokeLinecap="round"
           />
-          <path
-            d="M 18 -256 Q 28 -260 38 -254 L 36 -251 Q 28 -254 20 -252 Z"
-            fill={pal.beard}
-          />
+          {beard === "none" ? null : (
+            <path
+              d="M 18 -256 Q 28 -260 38 -254 L 36 -251 Q 28 -254 20 -252 Z"
+              fill={pal.beard}
+            />
+          )}
           {mouth > 0.05 ? (
             <ellipse
               cx={28}
@@ -418,6 +439,12 @@ export const Person: React.FC<PersonProps> = ({
             strokeLinecap="round"
           />
         </>
+      ) : null}
+      {headwear === "cap" ? (
+        <Cut
+          d="M -22 -282 C -22 -314 38 -316 38 -282 C 20 -288 -4 -288 -22 -282 Z"
+          fill={c(pal.head)}
+        />
       ) : null}
       {headwear === "helmet" ? (
         <>

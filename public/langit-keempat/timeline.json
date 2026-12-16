@@ -1,0 +1,111 @@
+{
+ "duration": 176.06666666666666,
+ "marks": {
+  "judul": 0,
+  "judul:buka": 0,
+  "judul:n00_judul": 1.6,
+  "judul:end": 6.866666666666666,
+  "bumi": 6.066666666666666,
+  "bumi:kota": 6.066666666666666,
+  "bumi:n01_zaman": 9.066666666666666,
+  "bumi:masuk": 15.2,
+  "bumi:menulis": 17.4,
+  "bumi:n02_tekun": 19.8,
+  "bumi:tangan": 32.06666666666667,
+  "bumi:n03_riwayat": 33.46666666666667,
+  "bumi:end": 50.266666666666666,
+  "ketekunan": 49.46666666666667,
+  "ketekunan:buka": 49.46666666666667,
+  "ketekunan:n04_quran": 51.86666666666667,
+  "ketekunan:cahaya": 62.8,
+  "ketekunan:i01_idris": 66.4,
+  "ketekunan:naik": 71.73333333333333,
+  "ketekunan:end": 76.33333333333333,
+  "mikraj": 75.53333333333333,
+  "mikraj:langit": 75.53333333333333,
+  "mikraj:n05_isra": 78.13333333333334,
+  "mikraj:n06_hadis": 88.83333333333333,
+  "mikraj:gerbang": 98.9,
+  "mikraj:end": 107.9,
+  "langit": 107.1,
+  "langit:taman": 107.1,
+  "langit:dekat": 110.5,
+  "langit:m01_malaikat": 112.9,
+  "langit:n07_sambut": 118.36666666666666,
+  "langit:berpadu": 130.6,
+  "langit:end": 135.6,
+  "pelajaran": 134.8,
+  "pelajaran:buka": 134.8,
+  "pelajaran:n08_pelajaran": 137.2,
+  "pelajaran:huruf": 151.03333333333333,
+  "pelajaran:end": 156.03333333333333,
+  "penutup": 155.23333333333332,
+  "penutup:bintang": 155.23333333333332,
+  "penutup:n09_penutup": 157.83333333333334,
+  "penutup:ayat": 162.23333333333332,
+  "penutup:gelap": 173.23333333333332,
+  "penutup:end": 176.06666666666666
+ },
+ "lines": [
+  {
+   "id": "n00_judul",
+   "start": 1.6,
+   "dur": 2.041
+  },
+  {
+   "id": "n01_zaman",
+   "start": 9.066666666666666,
+   "dur": 4.724
+  },
+  {
+   "id": "n02_tekun",
+   "start": 19.8,
+   "dur": 10.865
+  },
+  {
+   "id": "n03_riwayat",
+   "start": 33.46666666666667,
+   "dur": 14.807
+  },
+  {
+   "id": "n04_quran",
+   "start": 51.86666666666667,
+   "dur": 10.32
+  },
+  {
+   "id": "i01_idris",
+   "start": 66.4,
+   "dur": 3.745
+  },
+  {
+   "id": "n05_isra",
+   "start": 78.13333333333334,
+   "dur": 9.711
+  },
+  {
+   "id": "n06_hadis",
+   "start": 88.83333333333333,
+   "dur": 9.055
+  },
+  {
+   "id": "m01_malaikat",
+   "start": 112.9,
+   "dur": 4.274
+  },
+  {
+   "id": "n07_sambut",
+   "start": 118.36666666666666,
+   "dur": 11.425
+  },
+  {
+   "id": "n08_pelajaran",
+   "start": 137.2,
+   "dur": 13.022
+  },
+  {
+   "id": "n09_penutup",
+   "start": 157.83333333333334,
+   "dur": 3.411
+  }
+ ]
+}

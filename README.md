@@ -100,3 +100,23 @@ the subtitles, title, idea cards and verse switch to portrait layouts.
 node scripts/render_dua_hakim_shorts.mjs        # all parts -> out/dua-hakim/shorts/ (with and without music)
 node scripts/render_dua_hakim_shorts.mjs 3 4    # only some parts
 ```
+
+## Video: Cahaya di Langit Keempat (`LangitKeempat`)
+
+Paper-art animation in the same style as `DuaHakim` (and built on its paper, people and
+subtitle code), 1920x1080, Indonesian narration, about Nabi Idris (QS. Maryam 19:56-57)
+and the meeting in the fourth heaven on the night of Isra' Mi'raj (HR. Muslim).
+Nabi Idris appears only as a silhouette edged with light; Nabi Muhammad ﷺ appears only
+as light, never as a figure. Corner tags mark which parts come from the Qur'an, from
+the hadith, and from the scholars' accounts (riwayat).
+
+Source: `src/LangitKeempat/` (`plan.ts` holds the scene plan).
+
+```console
+python3 scripts/make_audio_langit_keempat.py --voices        # narration + voices (Edge TTS, id-ID)
+node scripts/export_langit_keempat_timeline.ts               # timeline.json + out/langit-keempat/LangitKeempat.srt
+python3 scripts/make_audio_langit_keempat.py --sfx --music   # sound effects + music fitted to the timeline
+npx remotion render LangitKeempat out/langit-keempat/LangitKeempat.mp4
+npx remotion render LangitKeempat out/langit-keempat/LangitKeempat-tanpa-musik.mp4 --props='{"musik":false}'
+npx remotion still LangitKeempatThumbnail out/langit-keempat/thumbnail.jpg --scale=0.6667
+```
