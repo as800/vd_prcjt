@@ -1,7 +1,7 @@
 """Narration, music and sound effects for "Persephone dan Musim" (Part 1 and Part 2).
 
-Narration: Microsoft Edge TTS (id-ID-GadisNeural, a soft and warm voice), needs network access to
-speech.platform.bing.com. The lines are told in relaxed, everyday Indonesian, the way a friend
+Narration: Microsoft Edge TTS (id-ID-ArdiNeural, the same narrator as Thermopylae), needs network
+access to speech.platform.bing.com. The lines are told in relaxed, everyday Indonesian, the way a friend
 tells a story, and slow down in the sad parts. Names are respelled for the voice (SAY);
 captions keep the usual spelling. Music and sound effects are synthesised with numpy; the shared
 helpers live in make_audio_prometheus.py and make_audio_thermopylae.py.
@@ -32,25 +32,27 @@ OUT = os.path.join(ROOT, "public", "audio", "persephone")
 DATA = os.path.join(ROOT, "src", "Persephone", "audio-data.json")
 rng = np.random.default_rng(7)
 
-# Soft and warm, at an easy conversational pace; sad lines get their own slower rate.
-VOICE = "id-ID-GadisNeural"
-NARRATOR_RATE = "+0%"
-NARRATOR_PITCH = "+0Hz"
-NARRATOR_CHAIN = ("highpass=f=70,equalizer=f=200:t=q:w=1:g=2.5,equalizer=f=3000:t=q:w=1.5:g=1.5,"
-                  "equalizer=f=7500:t=q:w=2:g=-2.5,"
-                  "acompressor=threshold=-22dB:ratio=3:attack=6:release=180:makeup=2,"
-                  "aecho=0.9:0.2:30|50:0.06|0.04")
+# The same narrator as Thermopylae: a deep, calm male voice at a medium-slow tempo; sad lines
+# get their own slower rate. Each line is one utterance so the melody stays natural.
+VOICE = "id-ID-ArdiNeural"
+NARRATOR_RATE = "-8%"
+NARRATOR_PITCH = "-6Hz"
+NARRATOR_CHAIN = ("highpass=f=60,equalizer=f=140:t=q:w=1:g=3,equalizer=f=2600:t=q:w=1.5:g=2,"
+                  "equalizer=f=7500:t=q:w=2:g=-2,"
+                  "acompressor=threshold=-22dB:ratio=3.2:attack=5:release=160:makeup=2,"
+                  "aecho=0.9:0.3:38|61:0.07|0.04")
 
-# How words are spelled for the voice. Without it the voice says "Persepone".
-SAY = {"Persephone": "Persefone", "Zeus": "Zéus"}
+# How words are spelled for the voice; captions keep the usual spelling. "Persepon" is how the
+# name is said here; "Zeus" is read as written, in one syllable.
+SAY = {"Persephone": "Persepon", "Demeter": "Dèmèter"}
 
-# Short pauses: a relaxed storyteller does not linger, except where the story is sad.
-PAUSE_COMMA = 0.04
+# Extra silence slipped into the voice's own pauses. "|" is a beat, "||" a long beat.
+PAUSE_COMMA = 0.06
 PAUSE_SENTENCE = 0.0
-PAUSE_BEAT = 0.22
-PAUSE_LONG = 0.6
-# The voice's own pauses, capped (after a comma, after a sentence) so the telling flows.
-PAUSE_CAP = (0.32, 0.55)
+PAUSE_BEAT = 0.3
+PAUSE_LONG = 0.75
+# Optional (comma, sentence) caps on the voice's own pauses; None keeps them.
+PAUSE_CAP = None
 
 LINES = [
     # ---- Part 1 ----
@@ -59,23 +61,23 @@ LINES = [
     ("p1_s2", "Suatu hari, Persephone lagi asyik memetik bunga. Dia nggak sadar, | "
               "tanah di bawahnya mulai terbuka.", None),
     ("p1_s3", "Tiba-tiba, Hades, penguasa dunia bawah, membawa Persephone ke kerajaannya. || "
-              "Sejak itu, | dunianya jadi sunyi.", "-5%"),
+              "Sejak itu, | dunianya jadi sunyi.", "-10%"),
     ("p1_s4", "Demeter mencari putrinya ke seluruh penjuru bumi. || Saking sedihnya, "
-              "dia lupa sama tugasnya, | dan ladang-ladang pun mulai mati.", "-7%"),
+              "dia lupa sama tugasnya, | dan ladang-ladang pun mulai mati.", "-11%"),
     ("p1_s5", "Helios, si dewa matahari, melihat semuanya dan cerita ke Demeter. "
               "Akhirnya, Zeus memutuskan: | Persephone harus dikembalikan.", None),
-    ("p1_tease", "Tapi, | apa Persephone benar-benar bisa pulang?", "-3%"),
+    ("p1_tease", "Tapi, | apa Persephone benar-benar bisa pulang?", "-9%"),
     ("p1_close", "Kita lanjut di part dua, ya!", None),
     # ---- Part 2 ----
     ("p2_recap", "Sebelumnya, Persephone dibawa Hades ke dunia bawah, dan Zeus memutuskan dia harus pulang.", None),
-    ("p2_s6a", "Tapi sebelum pergi, Persephone sempat makan beberapa biji delima dari dunia bawah.", "-4%"),
-    ("p2_s6b", "Gara-gara itu, | dia jadi terikat sama dunia bawah.", "-7%"),
+    ("p2_s6a", "Tapi sebelum pergi, Persephone sempat makan beberapa biji delima dari dunia bawah.", "-9%"),
+    ("p2_s6b", "Gara-gara itu, | dia jadi terikat sama dunia bawah.", "-11%"),
     ("p2_s7", "Akhirnya, mereka sepakat: sebagian tahun, Persephone tinggal bersama Hades, "
               "sisanya, dia pulang ke bumi.", None),
     ("p2_s8a", "Nah, buat orang Yunani, inilah asal-usul musim. Waktu Demeter sedih ditinggal putrinya, | "
                "bumi jadi dingin.", None),
     ("p2_s8b", "Dan waktu Persephone pulang, | bumi hidup lagi.", None),
-    ("p2_s9", "Dan begitulah, | setiap tahun, bumi mengingat lagi cerita seorang gadis yang pulang kembali.", "-6%"),
+    ("p2_s9", "Dan begitulah, | setiap tahun, bumi mengingat lagi cerita seorang gadis yang pulang kembali.", "-11%"),
 ]
 
 

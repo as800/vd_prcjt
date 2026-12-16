@@ -16,11 +16,11 @@ import { Goddess, Hades, mixArms, petalsPath, type Arms } from "./people";
 
 /** Scene lengths in seconds. Transitions overlap neighbours by TRANSITION frames. */
 export const T2 = {
-  recap: 9.0,
-  pomegranate: 14.4,
-  agreement: 11.0,
+  recap: 7.8,
+  pomegranate: 12.6,
+  agreement: 10.1,
   seasons: 16.8,
-  ending: 11.5,
+  ending: 10.8,
 };
 const TR = TRANSITION / 30;
 const ease = { ...CL, easing: EASE };
@@ -240,12 +240,12 @@ export const PomegranateScene: React.FC = () => {
   const N = 0.8;
   const pers = N + wordAt("p2_s6a", "Persephone");
   const some = N + wordAt("p2_s6a", "beberapa");
-  const N2 = 8.6;
-  const bound = N2 + wordAt("p2_s6b", "terikat");
   const shotB = pers + 0.2;
-  const shotC = N + 5.6;
+  const shotC = N + 4.6;
+  const bite = shotC + 0.9;
+  const N2 = bite + 1.3;
+  const bound = N2 + wordAt("p2_s6b", "terikat");
   const shotD = N2 + 1.2;
-  const bite = 7.3;
   // shot A: Hades offers the fruit as she turns to the light
   const camA = {
     x: interpolate(t, [0, shotB], [560, 520], ease),
@@ -347,7 +347,7 @@ export const PomegranateScene: React.FC = () => {
                   face="worry"
                   lookUp={-0.8}
                   glint={glint * 0.8}
-                  blink={blinkAt(t, [12.6])}
+                  blink={blinkAt(t, [T2.pomegranate - 1.8])}
                   seed={560}
                 />
               </g>
@@ -428,7 +428,7 @@ export const AgreementScene: React.FC = () => {
     zoom: interpolate(t, [0, 4.2, T2.agreement], [1.05, 1.25, 1.12], ease),
   };
   const [hx, hy] = toScreen(cam, 540, 900);
-  const R = interpolate(t, [4.3, 9.8], [0, 1500], { ...CL, easing: (x) => x * x * (3 - 2 * x) });
+  const R = interpolate(t, [4.3, 9.0], [0, 1500], { ...CL, easing: (x) => x * x * (3 - 2 * x) });
   const wheel = interpolate(t, [part - 0.3, part + 0.2], [0, 1], { ...CL, easing: (x) => 1 - (1 - x) ** 3 });
   const under = bump(t, hades - 1.0, 0.3, 1.2, 0.3);
   const earth = interpolate(t, [rest + 0.9, rest + 1.3], [0, 1], CL);
@@ -615,7 +615,7 @@ export const SeasonsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const N = 0.8;
+  const N = 1.4;
   const N2 = 11.6;
   const seasons = N + wordAt("p2_s8a", "musim");
   const when = N + wordAt("p2_s8a", "Waktu");
@@ -739,7 +739,7 @@ export const EndingScene: React.FC = () => {
   const t = frame / fps;
   const N = 0.9;
   const girl = N + wordAt("p2_s9", "gadis");
-  const title = 8.1;
+  const title = 7.4;
   const keys = [0, girl, title, T2.ending];
   const cam = {
     x: interpolate(t, keys, [540, 540, 540, 540], ease),

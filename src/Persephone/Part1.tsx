@@ -27,11 +27,11 @@ import { ARM_POSES, Chariot, Goddess, Hades, HeliosSun, Horse, mixArms, type Arm
 
 /** Scene lengths in seconds. Transitions overlap neighbours by TRANSITION frames. */
 export const T1 = {
-  meadow: 11.6,
-  flowers: 10.8,
-  abduction: 13.6,
-  grief: 12.6,
-  helios: 13.0,
+  meadow: 10.6,
+  flowers: 9.6,
+  abduction: 12.4,
+  grief: 11.5,
+  helios: 11.8,
   tease: 6.8,
   close: 4.3,
 };
@@ -151,7 +151,7 @@ export const FlowersScene: React.FC = () => {
   const unaware = N + wordAt("p1_s2", "Dia");
   const notice = opens + 0.75;
   const slip = notice + 0.3;
-  const picks = [2.7, 4.45];
+  const picks = [2.1, 3.5];
   const pick = Math.max(...picks.map((p) => bump(t, p, 0.35, 0.25, 0.4)));
   const smell = bump(t, unaware - 0.2, 0.5, 1.6, 0.5);
   const startle = interpolate(t, [notice - 0.1, notice + 0.15], [0, 1], CL);
@@ -164,7 +164,7 @@ export const FlowersScene: React.FC = () => {
   const arms = rightArm(base, ARM_POSES.pick, pick);
   const crackOpen = interpolate(t, [ground, opens, notice, T1.flowers], [0, 0.05, 0.1, 0.16], CL);
   const shake = t > opens ? 3 * (rand(frame * 1.7) - 0.5) * (t > notice ? 2 : 1) : 0;
-  const keys = [0, 2.2, 5.0, 7.0, notice - 0.2, T1.flowers - 0.2];
+  const keys = [0, 1.9, 4.4, 6.2, notice - 0.2, T1.flowers - 0.2];
   const cam = {
     x: interpolate(t, keys, [540, 560, 550, 545, 540, 512], ease) + shake,
     y: interpolate(t, keys, [960, 990, 985, 1030, 1010, 1060], ease) + shake * 0.6,
@@ -218,7 +218,7 @@ export const FlowersScene: React.FC = () => {
       <Sfx name="mus_flowers" volume={musicVolume(t, T1.flowers, 0.3, 0.6)} />
       <Sfx name="sfx_birds" loop startAt={Math.round(6 * fps)} volume={interpolate(t, [0, TR, ground, opens + 0.5], [0.2, 0.3, 0.3, 0], CL)} />
       <Sfx name="sfx_breeze" loop volume={0.2} />
-      <Sfx name="sfx_pick" from={Math.round(2.8 * fps)} volume={0.6} />
+      <Sfx name="sfx_pick" from={Math.round(2.2 * fps)} volume={0.6} />
       <Sfx name="sfx_crack_soft" from={Math.round((ground - 0.1) * fps)} volume={0.75} />
       <Sfx name="sfx_crack_soft" from={Math.round((notice - 0.2) * fps)} volume={0.5} />
     </AbsoluteFill>
@@ -659,7 +659,7 @@ export const TeaseScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const N = 0.9;
+  const N = 1.2;
   const home = N + wordAt("p1_tease", "pulang");
   const keys = [0, home, T1.tease];
   const cam = {

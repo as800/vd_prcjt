@@ -111,14 +111,15 @@ npx remotion render ThermopylaePart2 out/thermopylae-part2.mp4
 Same paper cut-out style: bright green and gold for the upper world, dark blue and dim purple for
 the underworld. The narration is casual, everyday Indonesian.
 
-- `PersephonePart1` (69 s): scenes 1-5 (the green world, the flower meadow, the abduction,
+- `PersephonePart1` (63 s): scenes 1-5 (the green world, the flower meadow, the abduction,
   Demeter's grief, Helios and Zeus), the question "Tapi, apa Persephone benar-benar bisa pulang?",
   then "Kita lanjut di part dua, ya!".
-- `PersephonePart2` (60 s): short recap, then scenes 6-9 (the pomegranate seeds, the agreement,
+- `PersephonePart2` (56 s): short recap, then scenes 6-9 (the pomegranate seeds, the agreement,
   winter and spring on a split screen, the closing title).
 
-The narrator is a soft female voice (id-ID-GadisNeural) that slows down in the sad parts.
-"Persephone" is respelled "Persefone" for the voice only; captions keep the usual spelling.
+The narrator is the same deep male voice as Thermopylae (id-ID-ArdiNeural), slower in the sad
+parts. For the voice only, "Persephone" is said "Persepon" and "Demeter" is respelled "Dèmèter";
+"Zeus" is read as written. Captions keep the usual spelling.
 
 ```console
 python3 scripts/make_audio_persephone.py   # narration, music and sound effects
