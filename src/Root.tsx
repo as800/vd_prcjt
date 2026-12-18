@@ -1,6 +1,7 @@
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
+import { BounceLoop } from "./BounceLoop/BounceLoop";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -22,6 +23,15 @@ export const RemotionRoot: React.FC = () => {
         component={NemesisAjax}
         durationInFrames={2235}
         fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        // 10 s seamless loop: the last frame flows straight into the first.
+        id="BounceLoop"
+        component={BounceLoop}
+        durationInFrames={600}
+        fps={60}
         width={1080}
         height={1920}
       />
