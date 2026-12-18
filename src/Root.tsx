@@ -1,6 +1,7 @@
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
+import { PushupVideo } from "./Pushup/PushupVideo";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -9,6 +10,14 @@ import { Title } from "./HelloWorld/Title";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="PushupOtot"
+        component={PushupVideo}
+        durationInFrames={990}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="NemesisAjax"
         component={NemesisAjax}
