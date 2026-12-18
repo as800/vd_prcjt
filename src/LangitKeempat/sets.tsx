@@ -962,8 +962,8 @@ const PenHand: React.FC<{
 };
 
 /** Ink appearing line by line under the pen, right to left; `p` 0..1. */
-export const WritingCloseup: React.FC<{ readonly p: number }> = ({ p }) => {
-  const frame = useCurrentFrame();
+/** The word being written when `p` of the writing is done, and the pen. */
+const writingAt = (p: number) => {
   let left = p * TOTAL_LEN;
   let cur = WORDS.length - 1;
   for (let i = 0; i < WORDS.length; i++) {
@@ -974,7 +974,15 @@ export const WritingCloseup: React.FC<{ readonly p: number }> = ({ p }) => {
     left -= WORD_LENS[i];
   }
   const q = Math.min(1, left / WORD_LENS[cur]);
-  const tip = pointAt(WORDS[cur].pts, q);
+  return { cur, q, tip: pointAt(WORDS[cur].pts, q) };
+};
+
+/** Where the pen tip is when `p` of the writing is done. */
+export const penTip = (p: number): Pt => writingAt(p).tip;
+
+export const WritingCloseup: React.FC<{ readonly p: number }> = ({ p }) => {
+  const frame = useCurrentFrame();
+  const { cur, q, tip } = writingAt(p);
   const bob = Math.sin(frame / 3) * 2;
   return (
     <>

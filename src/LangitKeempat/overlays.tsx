@@ -65,8 +65,12 @@ export const TitleCard: React.FC<{
     ...clamp,
     easing: Easing.in(Easing.cubic),
   });
+  // Portrait: below the subtitles, in the sky over the city.
+  const vertical = useVertical();
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 150 }}>
+    <AbsoluteFill
+      style={{ alignItems: "center", paddingTop: vertical ? 560 : 150 }}
+    >
       <div
         style={{
           translate: `0px ${drop + leave}px`,
@@ -192,7 +196,8 @@ export const SourceTag: React.FC<{
     <AbsoluteFill
       style={{
         alignItems: vertical ? "center" : "flex-start",
-        paddingTop: vertical ? 300 : 46,
+        // Portrait: under the subtitles, which sit at the top.
+        paddingTop: vertical ? 590 : 46,
         paddingLeft: vertical ? 0 : 50,
       }}
     >

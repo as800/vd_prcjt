@@ -120,3 +120,14 @@ npx remotion render LangitKeempat out/langit-keempat/LangitKeempat.mp4
 npx remotion render LangitKeempat out/langit-keempat/LangitKeempat-tanpa-musik.mp4 --props='{"musik":false}'
 npx remotion still LangitKeempatThumbnail out/langit-keempat/thumbnail.jpg --scale=0.6667
 ```
+
+Shorts: the story in three portrait parts of about a minute each (`LangitKeempatShort`,
+1080x1920, props `{"part": 1-3, "musik": bool}`), cut where no one speaks and no echo
+is still ringing (`splitShortParts(…, 3)`). They share `src/DuaHakim/ShortFrame.tsx`
+(header, "Bersambung…" card) with the DuaHakim Shorts. In portrait the window follows
+Idris and the pen, and the two prophets in the fourth heaven stand closer together.
+`LangitKeempatVertikal` is the whole story in portrait, for previewing.
+
+```console
+node scripts/render_langit_keempat_shorts.mjs   # -> out/langit-keempat/shorts/ (with and without music)
+```

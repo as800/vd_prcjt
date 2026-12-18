@@ -16,6 +16,8 @@ import {
   Layer,
   mix,
   Stage,
+  useVertical,
+  type Cam,
   type Pt,
 } from "../DuaHakim/paper";
 import type { SceneTiming } from "../DuaHakim/plan";
@@ -30,6 +32,7 @@ import {
   LightDefs,
   Motes,
   NightSky,
+  penTip,
   Presence,
   Room,
   Sheet,
@@ -54,6 +57,13 @@ const envAt = (T: SceneTiming, frame: number, id: string) => {
 /** Local frame where subtitle chunk `k` of a line starts. */
 const chunkAt = (T: SceneTiming, id: string, k: number) =>
   T.marks[id] + Math.round((audioData[id].segs[k]?.t0 ?? 0) * FPS);
+
+/**
+ * Portrait cut only: how far to slide the window so that world point `x`
+ * sits near the middle (`k` < 1 keeps some of the wide framing).
+ */
+const follow = (vertical: boolean, cam: Cam, x: number, k = 0.85) =>
+  vertical ? Math.max(-560, Math.min(560, (x - cam.x) * cam.z * k)) : 0;
 
 /** Local frame where the words of a line end. */
 const lineEnd = (T: SceneTiming, id: string) =>
@@ -227,12 +237,20 @@ export const BumiScene: React.FC = () => {
   ]);
   const writing = Math.sin(frame / 5) * 4;
   const sheetP = interpolate(frame, [m.menulis, m.end], [0.1, 1], clamp);
-  const writeP = interpolate(
-    frame,
-    [m.tangan + 8, backWide - 8],
-    [0, 1],
-    clamp,
-  );
+  const writeP = (f: number) =>
+    interpolate(f, [m.tangan + 8, backWide - 8], [0, 1], clamp);
+  const vertical = useVertical();
+  const roomCam = frame < backWide - 20 ? inCam : wideCam;
+  const closeCam = camAt(frame, [
+    [m.tangan, 1000, 560, 1.15],
+    [backWide, 960, 600, 1.0],
+  ]);
+  // The portrait window follows the pen, smoothed over its line breaks.
+  const tipX =
+    Array.from(
+      { length: 24 },
+      (_, i) => penTip(writeP(frame + 6 - i))[0],
+    ).reduce((a, b) => a + b, 0) / 24;
   const room = (
     <Room>
       <Idris
@@ -257,7 +275,10 @@ export const BumiScene: React.FC = () => {
       ) : null}
       {inside > 0 && close < 1 ? (
         <AbsoluteFill style={{ opacity: inside }}>
-          <Stage cam={frame < backWide - 20 ? inCam : wideCam}>
+          <Stage
+            cam={roomCam}
+            vx={follow(vertical, roomCam, DESK_IDRIS[0] + 30)}
+          >
             <LightDefs />
             {room}
           </Stage>
@@ -265,14 +286,9 @@ export const BumiScene: React.FC = () => {
       ) : null}
       {close > 0 ? (
         <AbsoluteFill style={{ opacity: close }}>
-          <Stage
-            cam={camAt(frame, [
-              [m.tangan, 1000, 560, 1.15],
-              [backWide, 960, 600, 1.0],
-            ])}
-          >
+          <Stage cam={closeCam} vx={follow(vertical, closeCam, tipX, 1)}>
             <LightDefs />
-            <WritingCloseup p={writeP} />
+            <WritingCloseup p={writeP(frame)} />
           </Stage>
         </AbsoluteFill>
       ) : null}
@@ -337,11 +353,12 @@ export const KetekunanScene: React.FC = () => {
     [m.end, 1160, 260, 1.0],
   ]);
   const orbY = ease(frame, [m.naik + 70, m.end], [IDRIS_WINDOW[1], -260]);
+  const vertical = useVertical();
   const writing = (1 - stop) * Math.sin(frame / 5) * 4;
   return (
     <AbsoluteFill style={{ backgroundColor: "#0f1433" }}>
       {!outside ? (
-        <Stage cam={inCam}>
+        <Stage cam={inCam} vx={follow(vertical, inCam, DESK_IDRIS[0] + 30)}>
           <LightDefs />
           <Room dark={1 - shaft * 0.55}>
             {/* The light comes down on him */}
@@ -584,10 +601,14 @@ export const LangitScene: React.FC = () => {
   const frame = useCurrentFrame();
   const T = sceneTiming("langit");
   const m = T.marks;
+  // Portrait: the two stand closer, so both fit the narrow window.
+  const vertical = useVertical();
+  const idrisX = vertical ? [1160, 1090] : [1300, 1150];
+  const lightX = vertical ? [800, 880] : [640, 820];
   const arrive = ease(
     frame,
     [m.taman + 10, m.dekat + 40],
-    [-260, 640],
+    [-260, lightX[0]],
     Easing.out(Easing.cubic),
   );
   const angel = envAt(T, frame, "m01_malaikat");
@@ -614,7 +635,7 @@ export const LangitScene: React.FC = () => {
         <LightDefs />
         <HeavenGarden gateLight={angel}>
           <Idris
-            x={mix(1300, 1150, merge)}
+            x={mix(idrisX[0], idrisX[1], merge)}
             y={958}
             s={1.05}
             flip
@@ -624,7 +645,7 @@ export const LangitScene: React.FC = () => {
             glow={0.55 + Math.sin(frame / 20) * 0.06 + merge * 0.8}
           />
           <Presence
-            x={mix(arrive, 820, merge)}
+            x={mix(arrive, lightX[1], merge)}
             y={700 + Math.sin(frame / 26) * 10}
             s={0.85 + merge * 0.6}
           />

@@ -24,6 +24,8 @@ const allLines = (tl: Timeline, audio: AudioData) =>
     s.lines.map((l) => ({
       from: s.from + l.from,
       speechEnd: s.from + l.from + Math.ceil(audio[l.id].speech * tl.fps),
+      /** The room's echo included. */
+      end: s.from + l.from + Math.ceil(audio[l.id].dur * tl.fps),
     })),
   );
 
@@ -34,12 +36,20 @@ const allLines = (tl: Timeline, audio: AudioData) =>
 export const splitShortParts = (
   tl: Timeline,
   audio: AudioData,
+  /** Split into exactly this many parts instead of 20 s pieces. */
+  partCount?: number,
 ): ShortPart[] => {
   const lines = allLines(tl, audio);
   /** A cut may not fall while someone speaks (nor just before or after). */
   const isQuiet = (f: number) =>
     lines.every((l) => f < l.from - 10 || f > l.speechEnd + 5);
   const total = tl.durationInFrames;
+  if (partCount !== undefined) {
+    // These cuts may also fall later than 20 s, so let every echo ring out.
+    return splitEvenly(total, partCount, (f) =>
+      lines.every((l) => f < l.from - 10 || f > l.end + 2),
+    );
+  }
   const room = SHORT_MAX - SHORT_TAIL;
   const count = Math.ceil(total / room);
   const parts: ShortPart[] = [];
@@ -78,4 +88,44 @@ export const splitShortParts = (
     start = best;
   }
   return parts;
+};
+
+/**
+ * Cuts the story into `count` parts of about the same length, the frozen
+ * tails counted, each cut at the quiet frame nearest its ideal place.
+ */
+const splitEvenly = (
+  total: number,
+  count: number,
+  isQuiet: (f: number) => boolean,
+): ShortPart[] => {
+  const each = (total + (count - 1) * SHORT_TAIL) / count;
+  const cuts = [0];
+  for (let k = 1; k < count; k++) {
+    const target = Math.round(k * each - (k - 1) * SHORT_TAIL - SHORT_TAIL);
+    let best = -1;
+    for (let f = cuts[k - 1] + 150; f < total - 150; f++) {
+      if (
+        isQuiet(f) &&
+        (best < 0 || Math.abs(f - target) < Math.abs(best - target))
+      ) {
+        best = f;
+      }
+    }
+    if (best < 0) {
+      throw new Error(`No quiet cut for part ${k}`);
+    }
+    cuts.push(best);
+  }
+  cuts.push(total);
+  return cuts.slice(1).map((to, i) => {
+    const from = cuts[i];
+    const last = i === count - 1;
+    return {
+      n: i + 1,
+      from,
+      to,
+      durationInFrames: to - from + (last ? 0 : SHORT_TAIL),
+    };
+  });
 };

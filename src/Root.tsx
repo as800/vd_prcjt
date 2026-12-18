@@ -8,6 +8,10 @@ import { LangitKeempat } from "./LangitKeempat/LangitKeempat";
 import { LangitKeempatThumbnail } from "./LangitKeempat/Thumbnail";
 import { TIMELINE as LANGIT } from "./LangitKeempat/timeline";
 import { calculateShortMetadata, DuaHakimShort } from "./DuaHakim/Short";
+import {
+  calculateLangitShortMetadata,
+  LangitKeempatShort,
+} from "./LangitKeempat/Short";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -32,6 +36,25 @@ export const RemotionRoot: React.FC = () => {
         fps={LANGIT.fps}
         width={1920}
         height={1080}
+        defaultProps={{ musik: true }}
+      />
+      <Composition
+        id="LangitKeempatShort"
+        component={LangitKeempatShort}
+        calculateMetadata={calculateLangitShortMetadata}
+        durationInFrames={1800}
+        fps={LANGIT.fps}
+        width={1080}
+        height={1920}
+        defaultProps={{ part: 1, musik: true }}
+      />
+      <Composition
+        id="LangitKeempatVertikal"
+        component={LangitKeempat}
+        durationInFrames={LANGIT.durationInFrames}
+        fps={LANGIT.fps}
+        width={1080}
+        height={1920}
         defaultProps={{ musik: true }}
       />
       <Still
