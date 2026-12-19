@@ -68,35 +68,64 @@ pip install -r requirements-dubbing.txt
 
 Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setup.py`.
 
-## Buku cerita animasi: "Kuku dan Layang-Layang Daun"
+## Buku cerita animasi
 
-Composition `BukuCerita` (1920×1080, 30 fps, about 2 min 9 s): an animated picture book.
-The closed book opens, pages turn in 3D, every illustration moves, and a narrator reads each
-page in Indonesian while the word being read is highlighted. The story is original.
+Animated picture books (1920×1080, 30 fps). The closed book opens, pages turn in 3D, every
+illustration moves, and a narrator reads each page in Indonesian while the word being read is
+highlighted. The stories are original.
 
-- `src/BukuCerita/story.ts`: page text, text placement and sounds per page.
-- `src/BukuCerita/scenes.tsx`: the animated illustrations, one per spread (1600×620).
-- `src/BukuCerita/characters.tsx`: Kuku (turtle), Lala (rabbit), Pipit (sparrow), kites, nature.
-- `src/BukuCerita/Book.tsx`: the book (cover, pages, curling page turns) and the blurred backdrop.
-- `src/BukuCerita/camera.tsx`: slow camera push-in per page, with parallax layers.
-- `src/BukuCerita/anim.ts`: motion helpers (noise, eye darts, hop squash and stretch, springs, walk).
-- `src/BukuCerita/timeline.ts`: timing, computed from the narration lengths in `timings.json`.
-- `envelopes.json`: narration loudness per frame, which moves the characters' mouths.
+The book itself is shared by every story, in `src/buku/`:
+
+- `PictureBook.tsx`: puts a story together (book, backdrop, narration, sounds, music).
+- `Book.tsx`: the book (cover, pages, curling page turns) and the blurred backdrop.
+- `PageText.tsx`: page text with the word being read highlighted.
+- `camera.tsx`: slow camera push-in per page, with parallax layers.
+- `timeline.ts`: `defineBook()`, timing computed from the narration lengths in `timings.json`.
+- `kit.tsx`: shared drawing pieces (sky, clouds, sun, speech bubbles, grass, flowers, butterflies).
+- `anim.ts`: motion helpers (noise, eye darts, hop squash and stretch, springs, walk).
+- `types.ts`: the shape of a story (`Page`, `TextBox`, `BookDef`).
+
+Each story has a folder with `story.ts` (page text, text placement and sounds per page),
+`scenes.tsx` (the animated illustrations, one per 1600×620 spread), its characters,
+`timings.json` (word timings) and `envelopes.json` (narration loudness per frame, which moves
+the speaking character's mouth).
+
+### "Kuku dan Layang-Layang Daun"
+
+Composition `BukuCerita` (about 2 min 9 s), in `src/BukuCerita/`: a slow little turtle builds a
+kite from leaves. Characters: Kuku (turtle), Lala (rabbit), Pipit (sparrow).
+
+### "Penguin di Padang Pasir"
+
+Composition `PenguinPadangPasir` (about 2 min 19 s), in `src/BukuPenguin/`: a story for small
+children. Piko the penguin drifts on a melting ice floe to a desert beach, where Bara the camel
+carries him across the dunes to an oasis; at night Piko teaches Bara to slide down the sand, and
+in the morning a whale takes Piko home. "Walau berbeda, kita bisa bersahabat."
+Piko and Bara speak their quoted lines in their own voices (Piko high, Bara deep).
+
+- `piko.tsx`, `bara.tsx`: the two friends; `critters.tsx`: whale, crab, gull, fish, lizard,
+  fennec fox; `nature.tsx`: palms, icebergs, snow, moon, splashes, footprints; `geom.ts`:
+  tapered strokes, waves and particles.
+
+### Audio
 
 Narration, word timings, sound effects and music:
 
 ```console
 pip install edge-tts numpy
-python3 scripts/make_buku_audio.py      # needs speech.platform.bing.com
-python3 scripts/make_buku_audio.py --env-only   # only redo envelopes.json (lip-sync)
+python3 scripts/make_buku_audio.py      # Kuku; needs speech.platform.bing.com
+python3 scripts/make_penguin_audio.py   # Piko and Bara (narrator and character voices)
+python3 scripts/make_buku_audio.py --env-only     # only redo envelopes.json (lip-sync)
+python3 scripts/make_penguin_audio.py --sfx-only  # only redo sound effects and music
 python3 scripts/make_buku_kertas.py     # paper texture (numpy, Pillow)
 ```
 
-If you change a page's text, change it in both `scripts/make_buku_audio.py` and
-`src/BukuCerita/story.ts`, then re-run the audio script.
+If you change a page's text, change it in both the audio script and the story's `story.ts`,
+then re-run the audio script (the build checks that the word counts match).
 
-Render:
+### Render
 
 ```console
 npx remotion render BukuCerita out/BukuCerita.mp4
+npx remotion render PenguinPadangPasir out/PenguinPadangPasir.mp4
 ```

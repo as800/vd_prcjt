@@ -1,24 +1,27 @@
-import React from "react";
+import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
-import envelopes from "./envelopes.json";
-import timings from "./timings.json";
 import { CameraCtx } from "./camera";
+import { SPREAD_H, SPREAD_W } from "./kit";
 import { PageText } from "./PageText";
-import { CoverScene, SPREAD_H, SPREAD_W } from "./scenes";
-import { PAGES } from "./story";
-import { cueFor, FPS, SEGMENTS, stateAt } from "./timeline";
+import { type Buku, FPS } from "./timeline";
 
 export const W = SPREAD_W / 2;
 export const H = SPREAD_H;
 const BOARD = 14;
-const BOARD_COLOR = "#2c6a6e";
 const BOOK_LEFT = (1920 - SPREAD_W) / 2;
 const BOOK_TOP = (1080 - SPREAD_H) / 2 + 6;
 /** A turning page is drawn as vertical strips hinged together, so it can curl. */
 const STRIPS = 10;
 const SW = W / STRIPS;
 
-const ENV = envelopes as Record<string, number[]>;
+/** The book being shown: its pages, timings and look. */
+export const BookCtx = createContext<Buku | null>(null);
+
+const useBook = () => {
+  const book = useContext(BookCtx);
+  if (!book) throw new Error("A picture book part was drawn outside <BookCtx.Provider>.");
+  return book;
+};
 
 // ------------------------------------------------------------------ page content
 
@@ -28,12 +31,14 @@ const SpreadContent: React.FC<{
   readonly frame: number;
   readonly withText?: boolean;
 }> = ({ index, frame, withText = true }) => {
-  const seg = SEGMENTS[index];
-  const page = PAGES[index];
+  const book = useBook();
+  const seg = book.tl.segments[index];
+  const page = book.pages[index];
   const f = frame - seg.show;
   const t = (frame - seg.narr) / FPS;
   const Scene = page.Scene;
-  const env = ENV[page.id] ?? [];
+  const Cover = book.Cover;
+  const env = book.envelopes[page.id] ?? [];
   const narrOffset = seg.narr - seg.show;
   const voice = (lf: number) => env[Math.round(lf - narrOffset)] ?? 0;
   const q = Easing.inOut(Easing.sin)(
@@ -42,11 +47,19 @@ const SpreadContent: React.FC<{
   return (
     <>
       <CameraCtx.Provider value={{ q, fx: page.focus.x, fy: page.focus.y }}>
-        {Scene ? <Scene f={f} cue={cueFor(seg)} voice={voice} /> : <CoverScene f={f} />}
+        {Scene ? <Scene f={f} cue={book.tl.cueFor(seg)} voice={voice} /> : <Cover f={f} />}
       </CameraCtx.Provider>
       {withText
         ? page.boxes.map((box, i) => (
-            <PageText key={i} text={page.text} words={timings[page.id].words} box={box} t={t} />
+            <PageText
+              key={i}
+              text={page.text}
+              words={book.timings[page.id].words}
+              box={box}
+              t={t}
+              titleColor={book.titleColor}
+              titleAccent={book.titleAccent}
+            />
           ))
         : null}
     </>
@@ -99,14 +112,16 @@ const PageHalf: React.FC<{
 );
 
 /** The printed hardcover: cover art on a board slightly larger than the pages. */
-const CoverFace: React.FC<{ readonly frame: number }> = ({ frame }) => (
+const CoverFace: React.FC<{ readonly frame: number }> = ({ frame }) => {
+  const book = useBook();
+  return (
   <div
     style={{
       position: "absolute",
       inset: 0,
       borderRadius: "4px 12px 12px 4px",
       overflow: "hidden",
-      backgroundColor: BOARD_COLOR,
+      backgroundColor: book.boardColor,
       boxShadow: "inset 10px 0 14px rgba(0,0,0,0.25)",
     }}
   >
@@ -131,27 +146,31 @@ const CoverFace: React.FC<{ readonly frame: number }> = ({ frame }) => (
         borderRadius: 14,
       }}
     >
-      Cerita bergambar
+      {book.coverLabel}
     </div>
   </div>
-);
+  );
+};
 
 // ------------------------------------------------------------------ book parts
 
-const Board: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: side === "right" ? W : -BOARD,
-      top: -BOARD,
-      width: W + BOARD,
-      height: H + BOARD * 2 + 8,
-      backgroundColor: BOARD_COLOR,
-      borderRadius: side === "right" ? "0 12px 12px 0" : "12px 0 0 12px",
-      boxShadow: "inset 0 -8px 0 rgba(0,0,0,0.25)",
-    }}
-  />
-);
+const Board: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => {
+  const { boardColor } = useBook();
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: side === "right" ? W : -BOARD,
+        top: -BOARD,
+        width: W + BOARD,
+        height: H + BOARD * 2 + 8,
+        backgroundColor: boardColor,
+        borderRadius: side === "right" ? "0 12px 12px 0" : "12px 0 0 12px",
+        boxShadow: "inset 0 -8px 0 rgba(0,0,0,0.25)",
+      }}
+    />
+  );
+};
 
 /** Edges of the stacked pages, peeking out under the top page. */
 const PageBlock: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => (
@@ -249,7 +268,8 @@ const CurlStrip: React.FC<{
 
 export const Book: React.FC = () => {
   const frame = useCurrentFrame();
-  const { k, turn } = stateAt(frame);
+  const { tl, boardColor } = useBook();
+  const { k, turn } = tl.stateAt(frame);
   const turning = k > 0 && turn < 1;
   const opening = k === 1 && turning;
   const closed = k === 0;
@@ -341,7 +361,7 @@ export const Book: React.FC = () => {
             </div>
             {opening ? (
               <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-                <div style={{ position: "absolute", inset: 0, backgroundColor: BOARD_COLOR, borderRadius: "12px 4px 4px 12px" }} />
+                <div style={{ position: "absolute", inset: 0, backgroundColor: boardColor, borderRadius: "12px 4px 4px 12px" }} />
                 <div style={{ position: "absolute", left: BOARD, top: BOARD, width: W, height: H }}>
                   <PageHalf index={1} side="left" frame={frame} />
                 </div>
@@ -378,7 +398,7 @@ const BG_SCALE = 3;
 /** The current picture, enlarged and blurred behind the book (like a lamp-lit table). */
 export const Backdrop: React.FC = () => {
   const frame = useCurrentFrame();
-  const { k, turn } = stateAt(frame);
+  const { k, turn } = useBook().tl.stateAt(frame);
   const layers =
     k > 0 && turn < 1
       ? [

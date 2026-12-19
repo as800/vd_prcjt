@@ -1,53 +1,18 @@
-import type React from "react";
+import { defineBook } from "../buku/timeline";
+import type { Page, TextBox } from "../buku/types";
+import envelopes from "./envelopes.json";
 import timings from "./timings.json";
 import {
+  CoverScene,
   EndScene,
   FlyScene,
   HillScene,
   JourneyScene,
   LakeScene,
   NightScene,
-  SceneProps,
   SunsetScene,
   WindScene,
 } from "./scenes";
-
-export type PageId = keyof typeof timings;
-
-/** A block of page text, in spread pixels (1600 × 620; the cover is 800 wide). */
-export type TextBox = {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  /** First and last+1 word of the page text shown in this box (default: all). */
-  readonly from?: number;
-  readonly to?: number;
-  readonly size?: number;
-  readonly align?: "left" | "center";
-  /** White text for dark pictures. */
-  readonly light?: boolean;
-  readonly title?: boolean;
-};
-
-type Cue = {
-  readonly src: string;
-  /** Word of the page text the sound starts on; "page" = when the page has settled. */
-  readonly at: number | "page";
-  readonly offset?: number;
-  readonly volume?: number;
-};
-
-export type Page = {
-  readonly id: PageId;
-  /** Where the camera slowly pushes in (spread pixels). */
-  readonly focus: { readonly x: number; readonly y: number };
-  /** Printed and read aloud word for word: keep in sync with scripts/make_buku_audio.py. */
-  readonly text: string;
-  readonly boxes: readonly TextBox[];
-  readonly Scene: React.FC<SceneProps> | null;
-  readonly ambience?: { readonly src: string; readonly volume: number };
-  readonly sounds?: readonly Cue[];
-};
 
 const TOP_LEFT: TextBox = { x: 54, y: 44, w: 440 };
 
@@ -151,13 +116,14 @@ export const PAGES: readonly Page[] = [
   },
 ];
 
-// The narration is generated from the same text: catch any drift early.
-for (const p of PAGES) {
-  const n = p.text.split(/\s+/).length;
-  const m = timings[p.id].words.length;
-  if (n !== m) {
-    throw new Error(
-      `Page ${p.id}: ${n} printed words but ${m} timed words. Re-run scripts/make_buku_audio.py.`,
-    );
-  }
-}
+/** "Kuku dan Layang-Layang Daun". Audio: scripts/make_buku_audio.py. */
+export const KUKU = defineBook({
+  pages: PAGES,
+  timings,
+  envelopes,
+  Cover: CoverScene,
+  audioDir: "buku/audio",
+  music: { src: "musik_kalimba", name: "Musik kalimba", volume: 0.17 },
+  boardColor: "#2c6a6e",
+  coverLabel: "Cerita bergambar",
+});

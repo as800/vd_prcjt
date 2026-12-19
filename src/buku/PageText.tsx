@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate } from "remotion";
-import type { TextBox } from "./story";
+import type { TextBox } from "./types";
 import { readFont, titleFont } from "./fonts";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -15,7 +15,9 @@ export const PageText: React.FC<{
   readonly words: readonly (readonly number[])[];
   readonly box: TextBox;
   readonly t: number;
-}> = ({ text, words, box, t }) => {
+  readonly titleColor?: string;
+  readonly titleAccent?: string;
+}> = ({ text, words, box, t, titleColor = "#2e6b3c", titleAccent = "#e0763a" }) => {
   const tokens = Array.from(text.matchAll(/(\S+)(\s*)/g)).map((m) => ({
     word: m[1],
     br: m[2].includes("\n"),
@@ -24,7 +26,7 @@ export const PageText: React.FC<{
   const to = box.to ?? tokens.length;
   const size = box.size ?? 27;
   const light = Boolean(box.light);
-  const baseColor = box.title ? "#2e6b3c" : light ? "#fffaf0" : "#2d3436";
+  const baseColor = box.title ? titleColor : light ? "#fffaf0" : "#2d3436";
   const shadow = box.title
     ? "0 0 3px #fff, 0 0 3px #fff, 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0 3px 0 #fff, 0 6px 10px rgba(0,0,0,0.25)"
     : light
@@ -63,7 +65,7 @@ export const PageText: React.FC<{
                 borderRadius: "0.28em",
                 backgroundColor: `rgba(255, 214, 102, ${(box.title ? 0 : 0.92) * a})`,
                 color: box.title
-                  ? `color-mix(in srgb, #e0763a ${Math.round(a * 100)}%, ${baseColor})`
+                  ? `color-mix(in srgb, ${titleAccent} ${Math.round(a * 100)}%, ${baseColor})`
                   : light && a > 0
                     ? `color-mix(in srgb, #2b2b2b ${Math.round(a * 100)}%, #fffaf0)`
                     : undefined,

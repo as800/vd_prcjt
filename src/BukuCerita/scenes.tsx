@@ -1,16 +1,30 @@
 import React from "react";
-import { bezier, loop01, noise, pop, ramp, rand, walkDist, wave } from "./anim";
-import { CameraG, Far, Near } from "./camera";
+import { bezier, loop01, noise, pop, ramp, rand, walkDist, wave } from "../buku/anim";
+import { Far, Near } from "../buku/camera";
 import {
-  BananaTree,
-  bank,
-  Bush,
+  Bubble,
   Butterfly,
   Cloud,
   driftX,
   FarBird,
   Flower,
   flutter,
+  jump,
+  Ripples,
+  Sky,
+  Sun,
+  Svg,
+  talking,
+  Tuft,
+  Twinkles,
+  useUid,
+  WindLines,
+} from "../buku/kit";
+import type { SceneProps } from "../buku/types";
+import {
+  BananaTree,
+  bank,
+  Bush,
   kiteDrift,
   KiteString,
   Kuku,
@@ -23,161 +37,7 @@ import {
   Pipit,
   pipitBeak,
   RoundTree,
-  Sun,
-  Tuft,
-  useUid,
 } from "./characters";
-
-/**
- * Every spread is one 1600 × 620 illustration (left page 0–800, right page 800–1600).
- * f: frames since the spread first appeared (the start of the page turn onto it).
- * cue(i): the frame (same clock) at which the narrator starts word i of the page text.
- * voice(f): 0..1 loudness of the narration at frame f, to move a speaking character's mouth.
- */
-export type SceneProps = {
-  readonly f: number;
-  readonly cue: (word: number) => number;
-  readonly voice: (f: number) => number;
-};
-
-export const SPREAD_W = 1600;
-export const SPREAD_H = 620;
-
-/** Mouth opening while the narrator reads words [from, to) as this character's line. */
-const talking = (p: SceneProps, from: number, to: number) =>
-  p.f >= p.cue(from) && p.f < p.cue(to) ? p.voice(p.f) : 0;
-
-/** A quick jump: 0 → up → 0 over `len` frames from `start`, with squash before and after. */
-const jump = (f: number, start: number, height: number, len = 16) => {
-  const k = (f - start) / len;
-  if (k < -0.3 || k > 1.3) return { lift: 0, squash: 1 };
-  if (k < 0) return { lift: 0, squash: 1 - 0.12 * Math.sin((Math.PI * (k + 0.3)) / 0.3) };
-  if (k > 1) return { lift: 0, squash: 1 - 0.14 * Math.sin((Math.PI * (k - 1)) / 0.3) };
-  return { lift: height * 4 * k * (1 - k), squash: 1 + 0.1 * Math.abs(1 - 2 * k) };
-};
-
-const Svg: React.FC<{ readonly children: React.ReactNode; readonly w?: number }> = ({
-  children,
-  w = SPREAD_W,
-}) => (
-  <svg
-    viewBox={`0 0 ${w} ${SPREAD_H}`}
-    width="100%"
-    height="100%"
-    preserveAspectRatio="xMidYMid slice"
-    style={{ position: "absolute", inset: 0, display: "block" }}
-  >
-    <CameraG>{children}</CameraG>
-  </svg>
-);
-
-const Sky: React.FC<{ readonly stops: readonly string[]; readonly w?: number }> = ({
-  stops,
-  w = SPREAD_W,
-}) => {
-  const id = useUid();
-  return (
-    <>
-      <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-        {stops.map((c, i) => (
-          <stop key={c + i} offset={i / (stops.length - 1)} stopColor={c} />
-        ))}
-      </linearGradient>
-      <rect x={-100} y={-100} width={w + 200} height={SPREAD_H + 200} fill={`url(#${id}-sky)`} />
-    </>
-  );
-};
-
-/** Ripples that grow and fade on the water. */
-const Ripples: React.FC<{
-  readonly x: number;
-  readonly y: number;
-  readonly f: number;
-  readonly offset?: number;
-  readonly color?: string;
-}> = ({ x, y, f, offset = 0, color = "rgba(255,255,255,0.7)" }) => (
-  <g>
-    {[0, 0.5].map((o) => {
-      const p = loop01(f, 110, offset + o * 110);
-      const e = 1 - (1 - p) ** 2;
-      return (
-        <ellipse key={o} cx={x} cy={y} rx={10 + e * 70} ry={3 + e * 14} fill="none" stroke={color} strokeWidth={2.5 * (1 - p) + 0.5} opacity={(1 - p) * 0.9} />
-      );
-    })}
-  </g>
-);
-
-const Twinkles: React.FC<{
-  readonly f: number;
-  readonly n: number;
-  readonly area: readonly [number, number, number, number];
-  readonly seed?: number;
-  readonly color?: string;
-  readonly size?: number;
-}> = ({ f, n, area, seed = 0, color = "#fff7cf", size = 1 }) => (
-  <g>
-    {Array.from({ length: n }, (_, i) => {
-      const x = area[0] + rand(seed + i * 3.1) * (area[2] - area[0]);
-      const y = area[1] + rand(seed + i * 7.7) * (area[3] - area[1]);
-      const r = (1.5 + rand(seed + i * 1.3) * 2.5) * size;
-      const tw = 0.5 + 0.5 * Math.sin(f / (9 + (i % 5) * 3) + i * 2.1);
-      const o = 0.35 + 0.65 * tw ** 2;
-      return (
-        <g key={i} transform={`translate(${x} ${y}) scale(${0.7 + 0.5 * tw}) rotate(${f * 0.6 + i * 20})`} opacity={o}>
-          <circle r={r} fill={color} />
-          {r > 3 ? (
-            <path d={`M 0 ${-r * 3} L ${r * 0.5} 0 L 0 ${r * 3} L ${-r * 0.5} 0 Z M ${-r * 3} 0 L 0 ${r * 0.5} L ${r * 3} 0 L 0 ${-r * 0.5} Z`} fill={color} />
-          ) : null}
-        </g>
-      );
-    })}
-  </g>
-);
-
-/** Wind streaks blowing left to right, curling at the end. */
-const WindLines: React.FC<{ readonly f: number; readonly strength: number }> = ({ f, strength }) => (
-  <g opacity={strength} fill="none" stroke="rgba(255,255,255,0.85)" strokeLinecap="round">
-    {Array.from({ length: 9 }, (_, i) => {
-      const y = 70 + i * 52 + 20 * Math.sin(i * 2.3) + 10 * Math.sin(f / 12 + i);
-      const x = driftX(i * 230, f, 26 + (i % 3) * 8, 2000) - 200;
-      const curl = 18 + 8 * Math.sin(f / 6 + i);
-      return (
-        <path key={i} d={`M ${x} ${y} q 60 -18 120 0 t 120 0 q 30 -4 34 ${-curl} q 0 -18 -18 -14`} strokeWidth={4 - (i % 3)} />
-      );
-    })}
-  </g>
-);
-
-/** Speech bubble that pops in with a springy overshoot. */
-const Bubble: React.FC<{
-  readonly x: number;
-  readonly y: number;
-  readonly f: number;
-  readonly show: number;
-  readonly hide: number;
-  readonly text: string;
-  readonly color: string;
-  readonly w?: number;
-}> = ({ x, y, f, show, hide, text, color, w = 156 }) => {
-  const inP = pop(f, show, 180, 10);
-  const out = 1 - Math.max(0, Math.min(1, (f - hide) / 8));
-  const s = inP * out;
-  if (s <= 0.001) return null;
-  const hw = w / 2;
-  return (
-    <g transform={`translate(${x} ${y + 3 * Math.sin(f / 9)}) scale(${s}) rotate(${2 * Math.sin(f / 7)})`} opacity={Math.min(1, s * 1.5)}>
-      <path
-        d={`M ${-hw} -40 Q ${-hw} -64 ${-hw + 24} -64 L ${hw - 24} -64 Q ${hw} -64 ${hw} -40 L ${hw} -8 Q ${hw} 16 ${hw - 24} 16 L 30 16 L 52 44 L 8 16 L ${-hw + 24} 16 Q ${-hw} 16 ${-hw} -8 Z`}
-        fill="#fffdf5"
-        stroke="#5a4a3a"
-        strokeWidth={3}
-      />
-      <text x={0} y={-15} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={30} fill={color}>
-        {text}
-      </text>
-    </g>
-  );
-};
 
 // ======================================================================== cover
 

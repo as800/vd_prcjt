@@ -59,11 +59,11 @@ def norm(s):
     return re.sub(r"[^0-9a-z]", "", s.lower())
 
 
-async def tts(text, path):
+async def tts(text, path, voice=VOICE, rate=RATE, pitch="+0Hz"):
     import edge_tts
 
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
-    c = edge_tts.Communicate(text, VOICE, rate=RATE, pitch="+0Hz", proxy=proxy, boundary="WordBoundary")
+    c = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, proxy=proxy, boundary="WordBoundary")
     words = []
     with open(path, "wb") as fh:
         async for chunk in c.stream():
@@ -123,12 +123,12 @@ def make_voices():
         json.dump(timings, fh, indent=1)
 
 
-def make_envelopes():
+def make_envelopes(pages=None, out=None, dest=None):
     """Per-video-frame mouth openness (0..1) from each narration's loudness."""
     env = {}
     sr = 16000
-    for pid in PAGES:
-        path = os.path.join(OUT, f"narasi_{pid}.mp3")
+    for pid in pages or PAGES:
+        path = os.path.join(out or OUT, f"narasi_{pid}.mp3")
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
@@ -145,26 +145,27 @@ def make_envelopes():
             level = target if target > level else level * 0.4 + target * 0.6
             vals.append(round(level, 2))
         env[pid] = vals
-    with open(ENVELOPES, "w") as fh:
+    with open(dest or ENVELOPES, "w") as fh:
         json.dump(env, fh, separators=(",", ":"))
     print("envelopes:", {k: len(v) for k, v in env.items()})
 
 
 # ---------- synthesis helpers ----------
 
-def write(name, x, gain=0.9):
+def write(name, x, gain=0.9, out=None):
     x = np.asarray(x, dtype=np.float64)
     if x.ndim == 1:
         x = np.stack([x, x], axis=1)
     peak = np.max(np.abs(x)) or 1.0
     x = x / peak * gain
-    path_wav = os.path.join(OUT, f"{name}.wav")
+    out = out or OUT
+    path_wav = os.path.join(out, f"{name}.wav")
     with wave.open(path_wav, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes((x * 32767).astype("<i2").tobytes())
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path_wav, "-b:a", "192k", os.path.join(OUT, f"{name}.mp3")],
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path_wav, "-b:a", "192k", os.path.join(out, f"{name}.mp3")],
                    check=True)
     os.remove(path_wav)
 
