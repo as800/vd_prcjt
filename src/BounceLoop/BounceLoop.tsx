@@ -1,5 +1,11 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { Audio } from "@remotion/media";
+import {
+  AbsoluteFill,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 import {
   ballAt,
   cameraY,
@@ -511,7 +517,28 @@ const Ball: React.FC<{ t: number; camY: number; landings: Landing[] }> = ({
 
 // ---------- Composition ----------
 
+// Both audio files are exactly one loop long and wrap around, so they loop as
+// seamlessly as the picture. Regenerate them with
+// `python3 scripts/make_bounce_audio.py` after changing the level in logic.ts.
 export const BounceLoop: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <Audio
+        name="Backsound"
+        src={staticFile("audio/bounce_music.wav")}
+        volume={0.5}
+      />
+      <Audio
+        name="SFX pantulan"
+        src={staticFile("audio/bounce_sfx.wav")}
+        volume={1}
+      />
+      <Scene />
+    </AbsoluteFill>
+  );
+};
+
+const Scene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
