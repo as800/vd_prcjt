@@ -39,6 +39,8 @@ type Cue = {
 
 export type Page = {
   readonly id: PageId;
+  /** Where the camera slowly pushes in (spread pixels). */
+  readonly focus: { readonly x: number; readonly y: number };
   /** Printed and read aloud word for word: keep in sync with scripts/make_buku_audio.py. */
   readonly text: string;
   readonly boxes: readonly TextBox[];
@@ -52,6 +54,7 @@ const TOP_LEFT: TextBox = { x: 54, y: 44, w: 440 };
 export const PAGES: readonly Page[] = [
   {
     id: "cover",
+    focus: { x: 470, y: 430 },
     text: "Kuku dan\nLayang-Layang Daun.",
     boxes: [{ x: 40, y: 36, w: 720, size: 60, align: "center", title: true }],
     Scene: null,
@@ -59,6 +62,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s1",
+    focus: { x: 700, y: 400 },
     text:
       "Di tepi Danau Teduh, tinggallah seekor kura-kura kecil bernama Kuku. " +
       "Setiap sore, Kuku memandangi layang-layang yang menari di atas Bukit Angin.",
@@ -68,6 +72,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s2",
+    focus: { x: 1180, y: 300 },
     text:
       "Teman-temannya, Lala si Kelinci dan Pipit si Burung, selalu tiba di bukit lebih dulu. " +
       "\u201cAyo, Kuku!\u201d seru mereka. Tapi langkah Kuku sangat pelan.",
@@ -78,6 +83,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s3",
+    focus: { x: 1100, y: 460 },
     text:
       "Malam itu, Kuku punya ide. \u201cAku memang lambat, tapi aku bisa sabar,\u201d bisiknya. " +
       "Ia merangkai daun pisang, bambu, dan benang. Jahitan demi jahitan, pelan tapi rapi.",
@@ -87,6 +93,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s4",
+    focus: { x: 1050, y: 380 },
     text:
       "Pagi-pagi sekali, Kuku berangkat membawa layang-layang barunya. " +
       "Pelan... pelan... tapi ia tidak pernah berhenti. Akhirnya, Kuku sampai juga di puncak bukit.",
@@ -97,6 +104,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s5",
+    focus: { x: 1100, y: 330 },
     text:
       "Tiba-tiba, angin bertiup sangat kencang! " +
       "Layang-layang kertas Lala dan Pipit berputar-putar, lalu robek dan jatuh.",
@@ -110,6 +118,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s6",
+    focus: { x: 860, y: 330 },
     text:
       "Tapi layang-layang daun milik Kuku tetap kuat. Ia terbang tinggi, tenang, dan gagah di langit biru. " +
       "\u201cHebat, Kuku!\u201d sorak teman-temannya.",
@@ -123,6 +132,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "s7",
+    focus: { x: 800, y: 360 },
     text:
       "Sore itu, Kuku mengajari teman-temannya membuat layang-layang daun. " +
       "Kini langit penuh layang-layang hijau yang menari bersama.",
@@ -133,6 +143,7 @@ export const PAGES: readonly Page[] = [
   },
   {
     id: "end",
+    focus: { x: 1200, y: 340 },
     text: "Pelan tidak apa-apa, asal tidak pernah berhenti. Tamat.",
     boxes: [{ x: 110, y: 250, w: 580, from: 0, to: 7, size: 40, align: "center" }],
     Scene: EndScene,

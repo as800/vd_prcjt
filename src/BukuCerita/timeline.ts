@@ -3,7 +3,7 @@ import { PAGES } from "./story";
 
 export const FPS = 30;
 /** Frames for turning one page, and for opening the cover. */
-export const TURN = 40;
+export const TURN = 46;
 export const OPEN = 52;
 /** Pause after a page lands before reading, and after reading before turning. */
 const LEAD = 12;

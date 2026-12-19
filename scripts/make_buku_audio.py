@@ -8,7 +8,10 @@ Sound effects and music are synthesised here with numpy, so they need nothing bu
 Usage:  python3 scripts/make_buku_audio.py              (voices, sfx, music)
         python3 scripts/make_buku_audio.py --sfx-only   (sfx and music only)
 
-Writes public/buku/audio/*.mp3 and src/BukuCerita/timings.json.
+        python3 scripts/make_buku_audio.py --env-only   (mouth envelopes from existing narration)
+
+Writes public/buku/audio/*.mp3, src/BukuCerita/timings.json and src/BukuCerita/envelopes.json
+(per-frame loudness of each narration, used to move the characters' mouths when they speak).
 """
 import asyncio
 import json
@@ -23,6 +26,8 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "public", "buku", "audio")
 TIMINGS = os.path.join(ROOT, "src", "BukuCerita", "timings.json")
+ENVELOPES = os.path.join(ROOT, "src", "BukuCerita", "envelopes.json")
+FPS = 30
 SR = 44100
 VOICE = "id-ID-GadisNeural"
 RATE = "-8%"
@@ -116,6 +121,33 @@ def make_voices():
         print(f"{pid}: {timings[pid]['duration']:.2f}s, {len(words)} tts words, {len(text.split())} tokens")
     with open(TIMINGS, "w") as fh:
         json.dump(timings, fh, indent=1)
+
+
+def make_envelopes():
+    """Per-video-frame mouth openness (0..1) from each narration's loudness."""
+    env = {}
+    sr = 16000
+    for pid in PAGES:
+        path = os.path.join(OUT, f"narasi_{pid}.mp3")
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                             capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+        hop = sr / FPS
+        n = int(len(x) / hop) + 1
+        vals = []
+        level = 0.0
+        for i in range(n):
+            seg = x[int(i * hop):int((i + 1) * hop)]
+            rms = np.sqrt(np.mean(seg ** 2)) if len(seg) else 0.0
+            db = 20 * np.log10(rms + 1e-9)
+            target = float(np.clip((db + 30) / 12, 0, 1))
+            # quick to open, a little slower to close, like a real mouth
+            level = target if target > level else level * 0.4 + target * 0.6
+            vals.append(round(level, 2))
+        env[pid] = vals
+    with open(ENVELOPES, "w") as fh:
+        json.dump(env, fh, separators=(",", ":"))
+    print("envelopes:", {k: len(v) for k, v in env.items()})
 
 
 # ---------- synthesis helpers ----------
@@ -356,8 +388,12 @@ def make_music(sec=170):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    if "--env-only" in sys.argv:
+        make_envelopes()
+        sys.exit(0)
     if "--sfx-only" not in sys.argv:
         make_voices()
+        make_envelopes()
     make_sfx()
     make_music()
     for f in sorted(os.listdir(OUT)):

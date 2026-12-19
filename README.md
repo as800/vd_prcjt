@@ -77,14 +77,18 @@ page in Indonesian while the word being read is highlighted. The story is origin
 - `src/BukuCerita/story.ts`: page text, text placement and sounds per page.
 - `src/BukuCerita/scenes.tsx`: the animated illustrations, one per spread (1600×620).
 - `src/BukuCerita/characters.tsx`: Kuku (turtle), Lala (rabbit), Pipit (sparrow), kites, nature.
-- `src/BukuCerita/Book.tsx`: the book (cover, pages, page turns) and the blurred backdrop.
+- `src/BukuCerita/Book.tsx`: the book (cover, pages, curling page turns) and the blurred backdrop.
+- `src/BukuCerita/camera.tsx`: slow camera push-in per page, with parallax layers.
+- `src/BukuCerita/anim.ts`: motion helpers (noise, eye darts, hop squash and stretch, springs, walk).
 - `src/BukuCerita/timeline.ts`: timing, computed from the narration lengths in `timings.json`.
+- `envelopes.json`: narration loudness per frame, which moves the characters' mouths.
 
 Narration, word timings, sound effects and music:
 
 ```console
 pip install edge-tts numpy
 python3 scripts/make_buku_audio.py      # needs speech.platform.bing.com
+python3 scripts/make_buku_audio.py --env-only   # only redo envelopes.json (lip-sync)
 python3 scripts/make_buku_kertas.py     # paper texture (numpy, Pillow)
 ```
 

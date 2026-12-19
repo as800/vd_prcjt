@@ -1,6 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import envelopes from "./envelopes.json";
 import timings from "./timings.json";
+import { CameraCtx } from "./camera";
 import { PageText } from "./PageText";
 import { CoverScene, SPREAD_H, SPREAD_W } from "./scenes";
 import { PAGES } from "./story";
@@ -12,6 +14,11 @@ const BOARD = 14;
 const BOARD_COLOR = "#2c6a6e";
 const BOOK_LEFT = (1920 - SPREAD_W) / 2;
 const BOOK_TOP = (1080 - SPREAD_H) / 2 + 6;
+/** A turning page is drawn as vertical strips hinged together, so it can curl. */
+const STRIPS = 10;
+const SW = W / STRIPS;
+
+const ENV = envelopes as Record<string, number[]>;
 
 // ------------------------------------------------------------------ page content
 
@@ -26,9 +33,17 @@ const SpreadContent: React.FC<{
   const f = frame - seg.show;
   const t = (frame - seg.narr) / FPS;
   const Scene = page.Scene;
+  const env = ENV[page.id] ?? [];
+  const narrOffset = seg.narr - seg.show;
+  const voice = (lf: number) => env[Math.round(lf - narrOffset)] ?? 0;
+  const q = Easing.inOut(Easing.sin)(
+    Math.max(0, Math.min(1, (frame - seg.show) / (seg.leave - seg.show))),
+  );
   return (
     <>
-      {Scene ? <Scene f={f} cue={cueFor(seg)} /> : <CoverScene f={f} />}
+      <CameraCtx.Provider value={{ q, fx: page.focus.x, fy: page.focus.y }}>
+        {Scene ? <Scene f={f} cue={cueFor(seg)} voice={voice} /> : <CoverScene f={f} />}
+      </CameraCtx.Provider>
       {withText
         ? page.boxes.map((box, i) => (
             <PageText key={i} text={page.text} words={timings[page.id].words} box={box} t={t} />
@@ -57,25 +72,19 @@ const PageHalf: React.FC<{
   <div
     style={{
       position: "absolute",
-      inset: 0,
+      left: 0,
+      top: 0,
+      width: W,
+      height: H,
       overflow: "hidden",
       backgroundColor: "#fbf6ea",
       borderRadius: side === "left" ? "6px 0 0 6px" : "0 6px 6px 0",
     }}
   >
-    <div
-      style={{
-        position: "absolute",
-        top: 0,
-        left: side === "right" ? -W : 0,
-        width: SPREAD_W,
-        height: SPREAD_H,
-      }}
-    >
+    <div style={{ position: "absolute", top: 0, left: side === "right" ? -W : 0, width: SPREAD_W, height: SPREAD_H }}>
       <SpreadContent index={index} frame={frame} />
     </div>
     <Img src={staticFile("buku/kertas.png")} style={{ ...paperOverlay, objectFit: "cover", objectPosition: side }} />
-    {/* the gutter: pages curve down into the spine */}
     <div
       style={{
         position: "absolute",
@@ -106,16 +115,8 @@ const CoverFace: React.FC<{ readonly frame: number }> = ({ frame }) => (
         <SpreadContent index={0} frame={frame} />
         <Img src={staticFile("buku/kertas.png")} style={{ ...paperOverlay, objectFit: "cover" }} />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          inset: 10,
-          borderRadius: 10,
-          border: "3px dashed rgba(255,255,255,0.65)",
-        }}
-      />
+      <div style={{ position: "absolute", inset: 10, borderRadius: 10, border: "3px dashed rgba(255,255,255,0.65)" }} />
     </div>
-    {/* spine hinge */}
     <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 10, background: "rgba(0,0,0,0.18)" }} />
     <div
       style={{
@@ -162,8 +163,7 @@ const PageBlock: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => (
       width: W - 2,
       height: H + 4,
       borderRadius: side === "right" ? "0 6px 6px 0" : "6px 0 0 6px",
-      background:
-        "repeating-linear-gradient(to bottom, #efe5cf 0px, #efe5cf 2px, #d8ccb2 2px, #d8ccb2 3px)",
+      background: "repeating-linear-gradient(to bottom, #efe5cf 0px, #efe5cf 2px, #d8ccb2 2px, #d8ccb2 3px)",
     }}
   />
 );
@@ -174,9 +174,75 @@ const Shade: React.FC<{ readonly css: string }> = ({ css }) => (
 
 const face: React.CSSProperties = {
   position: "absolute",
-  inset: 0,
+  top: 0,
+  left: 0,
+  height: H,
+  width: SW + 1.5,
+  overflow: "hidden",
   backfaceVisibility: "hidden",
   WebkitBackfaceVisibility: "hidden",
+};
+
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/**
+ * Angle of each strip while a page turns (0 = lying right, 180 = lying left).
+ * The free edge leads and the part near the spine follows, so the paper bends.
+ */
+const stripAngles = (turn: number) =>
+  Array.from({ length: STRIPS }, (_, i) => {
+    const s = (i + 0.5) / STRIPS;
+    const lag = 0.3;
+    const local = Math.max(0, Math.min(1, (turn - (1 - s) * lag) / (1 - lag)));
+    return 180 * Easing.inOut(Easing.sin)(local);
+  });
+
+/** A curling page: strip i hangs on strip i-1, each turned a little more. */
+const CurlStrip: React.FC<{
+  readonly i: number;
+  readonly angles: readonly number[];
+  readonly front: number;
+  readonly back: number;
+  readonly frame: number;
+}> = ({ i, angles, front, back, frame }) => {
+  const a = angles[i];
+  const delta = a - (i === 0 ? 0 : angles[i - 1]);
+  // shade each strip with a gradient between the angles at its two edges, so the curve looks smooth
+  const n = angles.length;
+  const edgeL = i === 0 ? a - (angles[1] - a) / 2 : (angles[i - 1] + a) / 2;
+  const edgeR = i === n - 1 ? a + (a - angles[i - 1]) / 2 : (a + angles[i + 1]) / 2;
+  const dark = (deg: number) => (0.34 * Math.abs(Math.sin(rad(deg))) ** 1.4).toFixed(3);
+  const sheen = (deg: number) => (Math.max(0, Math.sin(rad(2 * deg))) * 0.12).toFixed(3);
+  const frontShade = `linear-gradient(to right, rgba(255,255,255,${sheen(edgeL)}), rgba(255,255,255,${sheen(edgeR)})), linear-gradient(to right, rgba(0,0,0,${dark(edgeL)}), rgba(0,0,0,${dark(edgeR)}))`;
+  const backShade = `linear-gradient(to left, rgba(0,0,0,${dark(edgeL)}), rgba(0,0,0,${dark(edgeR)}))`;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: i === 0 ? 0 : SW,
+        top: 0,
+        width: SW,
+        height: H,
+        transformOrigin: "left center",
+        transformStyle: "preserve-3d",
+        transform: `rotateY(${-delta}deg)`,
+      }}
+    >
+      <div style={face}>
+        <div style={{ position: "absolute", left: -i * SW, top: 0, width: W, height: H }}>
+          <PageHalf index={front} side="right" frame={frame} />
+        </div>
+        <Shade css={frontShade} />
+      </div>
+      <div style={{ ...face, transform: "rotateY(180deg)" }}>
+        <div style={{ position: "absolute", left: -(W - (i + 1) * SW), top: 0, width: W, height: H }}>
+          <PageHalf index={back} side="left" frame={frame} />
+        </div>
+        <Shade css={backShade} />
+      </div>
+      {i < STRIPS - 1 ? <CurlStrip i={i + 1} angles={angles} front={front} back={back} frame={frame} /> : null}
+    </div>
+  );
 };
 
 // ------------------------------------------------------------------ the book
@@ -184,22 +250,22 @@ const face: React.CSSProperties = {
 export const Book: React.FC = () => {
   const frame = useCurrentFrame();
   const { k, turn } = stateAt(frame);
-  const p = Easing.inOut(Easing.cubic)(turn);
-  const angle = 180 * p;
-  const sin = Math.sin((angle * Math.PI) / 180);
-  const cos = Math.cos((angle * Math.PI) / 180);
   const turning = k > 0 && turn < 1;
   const opening = k === 1 && turning;
   const closed = k === 0;
-  // A closed book sits with its cover centred; it slides right while opening.
-  const shift = closed ? -W / 2 : opening ? -W / 2 * (1 - p) : 0;
+  // the hardcover opens rigidly; paper pages curl
+  const p = opening ? Easing.bezier(0.5, 0, 0.25, 1)(turn) : turn;
+  const angles = turning && !opening ? stripAngles(turn) : [];
+  const angle = opening ? 180 * p : angles.length ? angles.reduce((s, a) => s + a, 0) / angles.length : 0;
+  const sin = Math.sin(rad(angle));
+  const cos = Math.cos(rad(angle));
+  const shift = closed ? -W / 2 : opening ? (-W / 2) * (1 - p) : 0;
   const leftOpen = !closed && !opening;
-  const intro = interpolate(frame, [0, 24], [0, 1], {
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const sway = Math.sin(frame / 95) * 0.6;
-  const floatY = Math.sin(frame / 70) * 4;
+  const intro = interpolate(frame, [0, 24], [0, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
+  // a gentle hand-held drift, and a small dip when a page lands
+  const sway = 0.6 * Math.sin(frame / 95) + 0.25 * Math.sin(frame / 41);
+  const floatY = 4 * Math.sin(frame / 70) + 2 * Math.sin(frame / 33);
+  const land = turning ? Math.max(0, Math.sin(Math.PI * Math.max(0, (turn - 0.7) / 0.3))) : 0;
   const zoom = 1 + 0.015 * Math.sin(frame / 260);
 
   return (
@@ -213,10 +279,9 @@ export const Book: React.FC = () => {
           height: SPREAD_H,
           transformStyle: "preserve-3d",
           opacity: intro,
-          transform: `translateY(${floatY + (1 - intro) * 40}px) translateX(${shift}px) rotateX(15deg) rotateZ(${-1 + sway}deg) scale(${1.045 * zoom * (0.94 + 0.06 * intro)})`,
+          transform: `translateY(${floatY + (1 - intro) * 40 + 2.5 * land}px) translateX(${shift}px) rotateX(${15 + 0.6 * land}deg) rotateZ(${-1 + sway}deg) scale(${1.045 * zoom * (0.94 + 0.06 * intro)})`,
         }}
       >
-        {/* shadow on the table */}
         <div
           style={{
             position: "absolute",
@@ -239,31 +304,24 @@ export const Book: React.FC = () => {
           </>
         ) : null}
 
-        {/* static left page */}
         {leftOpen ? (
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
             <PageHalf index={turning ? k - 1 : k} side="left" frame={frame} />
             {turning && angle > 90 ? (
-              <Shade
-                css={`linear-gradient(to left, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${Math.abs(cos) * W * 1.1 + 40}px)`}
-              />
+              <Shade css={`linear-gradient(to left, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${Math.abs(cos) * W * 1.1 + 40}px)`} />
             ) : null}
           </div>
         ) : null}
 
-        {/* static right page (under the turning leaf) */}
         {!closed ? (
           <div style={{ position: "absolute", left: W, top: 0, width: W, height: H }}>
             <PageHalf index={k} side="right" frame={frame} />
             {turning && angle < 90 ? (
-              <Shade
-                css={`linear-gradient(to right, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${cos * W * 1.1 + 40}px)`}
-              />
+              <Shade css={`linear-gradient(to right, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${cos * W * 1.1 + 40}px)`} />
             ) : null}
           </div>
         ) : null}
 
-        {/* the cover, closed or opening */}
         {closed || opening ? (
           <div
             style={{
@@ -274,23 +332,16 @@ export const Book: React.FC = () => {
               height: H + BOARD * 2,
               transformOrigin: "left center",
               transformStyle: "preserve-3d",
-              transform: `translateZ(2px) rotateY(${-angle * (opening ? 1 : 0)}deg)`,
+              transform: `translateZ(2px) rotateY(${-angle}deg)`,
             }}
           >
-            <div style={face}>
+            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden" }}>
               <CoverFace frame={frame} />
               {opening ? <Shade css={`rgba(0,0,0,${0.3 * sin})`} /> : null}
             </div>
             {opening ? (
-              <div style={{ ...face, transform: "rotateY(180deg)" }}>
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    backgroundColor: BOARD_COLOR,
-                    borderRadius: "12px 4px 4px 12px",
-                  }}
-                />
+              <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                <div style={{ position: "absolute", inset: 0, backgroundColor: BOARD_COLOR, borderRadius: "12px 4px 4px 12px" }} />
                 <div style={{ position: "absolute", left: BOARD, top: BOARD, width: W, height: H }}>
                   <PageHalf index={1} side="left" frame={frame} />
                 </div>
@@ -300,32 +351,19 @@ export const Book: React.FC = () => {
           </div>
         ) : null}
 
-        {/* a turning page */}
         {turning && !opening ? (
           <div
             style={{
               position: "absolute",
               left: W,
               top: 0,
-              width: W,
+              width: SW,
               height: H,
-              transformOrigin: "left center",
               transformStyle: "preserve-3d",
-              transform: `translateZ(1px) rotateY(${-angle}deg)`,
+              transform: "translateZ(1px)",
             }}
           >
-            <div style={face}>
-              <PageHalf index={k - 1} side="right" frame={frame} />
-              <Shade
-                css={`linear-gradient(to right, rgba(0,0,0,${0.08 * sin}), rgba(0,0,0,${0.38 * sin}))`}
-              />
-            </div>
-            <div style={{ ...face, transform: "rotateY(180deg)" }}>
-              <PageHalf index={k} side="left" frame={frame} />
-              <Shade
-                css={`linear-gradient(to left, rgba(0,0,0,${0.08 * sin}), rgba(0,0,0,${0.38 * sin}))`}
-              />
-            </div>
+            <CurlStrip i={0} angles={angles} front={k - 1} back={k} frame={frame} />
           </div>
         ) : null}
       </div>
@@ -355,7 +393,7 @@ export const Backdrop: React.FC = () => {
           key={l.index}
           style={{
             position: "absolute",
-            left: -40,
+            left: -40 - 20 * Math.sin(frame / 200),
             top: -30,
             width: 2000 / BG_SCALE,
             height: 1140 / BG_SCALE,
@@ -369,12 +407,7 @@ export const Backdrop: React.FC = () => {
           <SpreadContent index={l.index} frame={frame} withText={false} />
         </div>
       ))}
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 35%, rgba(10,8,20,0.6) 100%)",
-        }}
-      />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 35%, rgba(10,8,20,0.6) 100%)" }} />
     </AbsoluteFill>
   );
 };
