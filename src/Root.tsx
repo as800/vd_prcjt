@@ -1,6 +1,8 @@
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
+import { BukuCerita } from "./BukuCerita/BukuCerita";
+import { TOTAL_FRAMES as BUKU_FRAMES } from "./BukuCerita/timeline";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -9,6 +11,14 @@ import { Title } from "./HelloWorld/Title";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="BukuCerita"
+        component={BukuCerita}
+        durationInFrames={BUKU_FRAMES}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="NemesisAjax"
         component={NemesisAjax}

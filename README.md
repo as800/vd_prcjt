@@ -67,3 +67,32 @@ pip install -r requirements-dubbing.txt
 ```
 
 Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setup.py`.
+
+## Buku cerita animasi: "Kuku dan Layang-Layang Daun"
+
+Composition `BukuCerita` (1920×1080, 30 fps, about 2 min 9 s): an animated picture book.
+The closed book opens, pages turn in 3D, every illustration moves, and a narrator reads each
+page in Indonesian while the word being read is highlighted. The story is original.
+
+- `src/BukuCerita/story.ts`: page text, text placement and sounds per page.
+- `src/BukuCerita/scenes.tsx`: the animated illustrations, one per spread (1600×620).
+- `src/BukuCerita/characters.tsx`: Kuku (turtle), Lala (rabbit), Pipit (sparrow), kites, nature.
+- `src/BukuCerita/Book.tsx`: the book (cover, pages, page turns) and the blurred backdrop.
+- `src/BukuCerita/timeline.ts`: timing, computed from the narration lengths in `timings.json`.
+
+Narration, word timings, sound effects and music:
+
+```console
+pip install edge-tts numpy
+python3 scripts/make_buku_audio.py      # needs speech.platform.bing.com
+python3 scripts/make_buku_kertas.py     # paper texture (numpy, Pillow)
+```
+
+If you change a page's text, change it in both `scripts/make_buku_audio.py` and
+`src/BukuCerita/story.ts`, then re-run the audio script.
+
+Render:
+
+```console
+npx remotion render BukuCerita out/BukuCerita.mp4
+```
