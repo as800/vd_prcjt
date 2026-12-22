@@ -37,6 +37,23 @@ npx remotion render
 npx remotion upgrade
 ```
 
+## Hijrah di Gua Tsur
+
+A pop-up storybook seen from a high angle (three.js paper cut-outs). The face of the Prophet ﷺ is never drawn: he appears only as a figure of light seen from behind, or as a voice.
+
+- `HijrahGuaTsur`: the full film, 1920×1080, 3:57
+- `HijrahGuaTsurShort`: the Short, 1080×1920, 2:37
+
+`scripts/make_hijrah_audio.py [panjang|short]` makes the voices, music and effects, and writes the timeline that the picture follows. Prop `teks` turns the subtitles on or off.
+
+```console
+npx remotion render HijrahGuaTsur out/hijrah-gua-tsur.mp4 --gl=angle
+```
+
+```console
+npx remotion render HijrahGuaTsurShort out/hijrah-gua-tsur-short.mp4 --gl=angle
+```
+
 ## Docs
 
 Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).

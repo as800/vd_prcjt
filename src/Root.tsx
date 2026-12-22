@@ -1,6 +1,8 @@
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
+import { HijrahGuaTsur, hijrahSchema } from "./Hijrah/HijrahGuaTsur";
+import { TIMELINES } from "./Hijrah/time";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -9,6 +11,26 @@ import { Title } from "./HelloWorld/Title";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="HijrahGuaTsur"
+        component={HijrahGuaTsur}
+        durationInFrames={TIMELINES.panjang.frames}
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={hijrahSchema}
+        defaultProps={{ versi: "panjang", teks: true }}
+      />
+      <Composition
+        id="HijrahGuaTsurShort"
+        component={HijrahGuaTsur}
+        durationInFrames={TIMELINES.short.frames}
+        fps={30}
+        width={1080}
+        height={1920}
+        schema={hijrahSchema}
+        defaultProps={{ versi: "short", teks: true }}
+      />
       <Composition
         id="NemesisAjax"
         component={NemesisAjax}

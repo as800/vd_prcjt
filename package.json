@@ -14,9 +14,11 @@
     "@remotion/media": "4.0.549",
     "@remotion/transitions": "4.0.549",
     "@remotion/zod-types": "4.0.549",
+    "@types/three": "0.188.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.549",
+    "three": "0.188.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
