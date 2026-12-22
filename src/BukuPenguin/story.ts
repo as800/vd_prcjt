@@ -212,6 +212,10 @@ export const PAGES: readonly Page[] = [
       shot(10, 640, 1.35),
       shot(16, 910, 1.95, { fy: 360 }),
       shot(20, 800, 1.3),
+      // along with the whale as it swims away
+      shot(22, 960, 1.2),
+      shot(22, 1090, 1.15, { offset: 22 }),
+      shot(22, 1160, 1.15, { offset: 38 }),
     ],
     captions: [0, 10, 16],
     ambience: { src: "sfx_pantai", volume: 0.45 },

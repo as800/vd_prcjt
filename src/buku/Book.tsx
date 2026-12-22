@@ -353,8 +353,10 @@ export const Backdrop: React.FC = () => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const tall = useContext(TallCtx);
-  // in portrait the picture has to cover the whole height
-  const scale = tall ? height / 600 : BG_SCALE;
+  // in portrait the picture has to cover the whole height, and is blurred more, as more of it shows
+  const marginX = tall ? 160 : 40;
+  const marginY = tall ? 160 : 30;
+  const scale = tall ? (height + 2 * marginY) / SPREAD_H : BG_SCALE;
   const { tl, pages } = useBook();
   const { k, turn } = tl.stateAt(frame);
   const layers =
@@ -371,19 +373,19 @@ export const Backdrop: React.FC = () => {
           key={l.index}
           style={{
             position: "absolute",
-            left: -40 - 20 * Math.sin(frame / 200),
-            top: -30,
-            width: (width + 80) / scale,
-            height: (height + 60) / scale,
+            left: -marginX - 20 * Math.sin(frame / 200),
+            top: -marginY,
+            width: (width + 2 * marginX) / scale,
+            height: (height + 2 * marginY) / scale,
             transformOrigin: "0 0",
             transform: `scale(${scale})`,
             opacity: l.opacity,
-            filter: "blur(7px) saturate(1.1) brightness(0.62)",
+            filter: `blur(${tall ? 13 : 7}px) saturate(1.1) brightness(0.62)`,
             overflow: "hidden",
           }}
         >
           {/* wide: fills this box; portrait: full size, with the middle of the action in view */}
-          <div style={tall ? { position: "absolute", left: width / scale / 2 - pages[l.index].focus.x, top: 0, width: SPREAD_W, height: SPREAD_H } : { position: "absolute", inset: 0 }}>
+          <div style={tall ? { position: "absolute", left: (width / 2 + marginX) / scale - pages[l.index].focus.x, top: 0, width: SPREAD_W, height: SPREAD_H } : { position: "absolute", inset: 0 }}>
             <SpreadContent index={l.index} frame={frame} withText={false} />
           </div>
         </div>
