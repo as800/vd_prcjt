@@ -109,7 +109,8 @@ export class World {
     }
     addGrain(g, 2048, 2048, 0.5);
     const map = texture(c, 4);
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), new THREE.MeshLambertMaterial({ map }));
+    // In tiles: as two huge triangles, SwiftShader drew it over the whole picture at a few camera positions.
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(64, 64, 32, 32), new THREE.MeshLambertMaterial({ map }));
     t.rotation.x = -Math.PI / 2;
     t.position.set(0, -0.73, 0);
     t.receiveShadow = true;

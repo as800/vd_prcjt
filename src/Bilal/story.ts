@@ -209,11 +209,12 @@ export const BILAL: Story = {
   camera: (tall) => (tall ? cameraTall() : camera()),
   tint: (t, hemi, key) => {
     // The light of his freedom grows like a dawn.
-    const d = at("turn_merdeka") + 2.0;
+    const d = at("turn_merdeka") + 0.8;
     if (t > d && t < at("turn_madinah")) {
-      const u = ease(t, d, end("rise"));
-      hemi.intensity *= lerp(0.80, 1, u);
-      key.intensity *= lerp(0.55, 1, u);
+      const dim = ease(t, d, d + 1.7);
+      const u = ease(t, d + 1.2, end("rise"));
+      hemi.intensity *= lerp(1, lerp(0.80, 1, u), dim);
+      key.intensity *= lerp(1, lerp(0.55, 1, u), dim);
     }
   },
   edge: (t) => 0.42 + 0.22 * ease(t, at("u2"), at("face")) * (1 - ease(t, at("n2b"), end("n2b"))),
