@@ -20,6 +20,8 @@ type TimoProps = Standing & {
   readonly feet?: readonly [Pt, Pt];
   /** Which way the elbows (default: outwards) and knees bend. */
   readonly elbows?: readonly [number, number];
+  /** How far the elbows follow `elbows` (0..1), to bend from one pose into another. */
+  readonly elbowMix?: number;
   readonly knees?: readonly [number, number];
   /** Hip height above the feet, head tilt (degrees) and stretch. */
   readonly hip?: number;
@@ -45,6 +47,7 @@ export const Timo: React.FC<TimoProps> = ({
     { x: 25, y: -5 },
   ],
   elbows,
+  elbowMix = 1,
   knees = [-6, 6],
   hip = 56,
   head = 0,
@@ -64,7 +67,7 @@ export const Timo: React.FC<TimoProps> = ({
   ];
   const shoulder = by - 46;
   const outward = (i: 0 | 1) => (i ? 1 : -1) * Math.max(-20, Math.min(20, (shoulder - arms[i].y) * 0.6));
-  const bend = elbows ?? [outward(0), outward(1)];
+  const bend = ([0, 1] as const).map((i) => outward(i) + (elbows ? (elbows[i] - outward(i)) * elbowMix : 0));
   const g = gaze ?? saccade(f, seed);
   const lx = g.x * 5;
   const ly = g.y * 4;

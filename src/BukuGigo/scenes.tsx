@@ -1,6 +1,6 @@
 import React from "react";
 import { bezier, noise, pop, ramp, rand, wave } from "../buku/anim";
-import { talking, Twinkles } from "../buku/kit";
+import { Twinkles } from "../buku/kit";
 import { Card, Layer } from "../buku/popup";
 import type { SceneProps } from "../buku/types";
 import { FishBone, Toothbrush } from "./parts";
@@ -26,7 +26,7 @@ import {
   Water,
   WaveCard,
 } from "./jungle";
-import { hold, hops, leaping } from "./moves";
+import { during, hold, hops, leaping, talking } from "./moves";
 import { Nila } from "./nila";
 import { Timo } from "./timo";
 
@@ -250,7 +250,8 @@ export const S2Pops: React.FC<SceneProps> = (p) => {
         gaze={f > cue(12) - 6 ? { x: -0.9, y: 0.1 } : undefined}
         head={call * 5 * wave(f, 22) - 4 * call}
         wiggle={0.3 + 0.7 * Math.max(dip, call)}
-        hands={call > 0.05 ? [{ x: -150 - 14 * wave(f, 14), y: -120 - 100 * call }, { x: 150, y: -96 }] : undefined}
+        raise={hold(f, cue(12) - 8, cue(16) + 4, 10)}
+        hands={[{ x: -150 - 14 * wave(f, 14), y: -120 - 100 * call }, { x: 150, y: -96 }]}
       />
       <WaveCard x={1090} y={428} len={470} f={f} seed={1} rough={0.7 * dip} tall={36} />
       <AirBubbles x={NILA2.x} y={NILA2.y + 58} f={f} starts={dips} />
@@ -264,7 +265,7 @@ export const S2Pops: React.FC<SceneProps> = (p) => {
         squash={joy.squash}
         gaze={{ x: 0.9, y: -0.1 }}
         mood={f > cue(16) ? "squint" : dip > 0.2 ? "surprised" : "happy"}
-        hands={arms(Math.max(joy.lift ? 1 : 0, 0.55 * hold(f, cue(3), cue(6))), wave(f, 13))}
+        hands={arms(Math.max(ramp(f, cue(16) - 2, cue(16) + 6), 0.55 * hold(f, cue(3), cue(6))), wave(f, 13))}
         wag={0.5}
       />
       <Reeds x={640} y={560} f={f} seed={5} />
@@ -314,11 +315,11 @@ export const S3Pops: React.FC<SceneProps> = (p) => {
   const roar = pop(f, cue(8) - 5, 130, 13) * (1 - 0.6 * ramp(f, cue(13) - 4, cue(14) + 10));
   const talk = talking(p, 8, 9);
   // Timo jumps in fright, then darts behind the bush and peeps out
-  const fright = f >= cue(13) ? 1 : 0;
+  const fright = hold(f, cue(13) - 1, cue(16), 6);
   const run = ramp(f, cue(14) + 6, cue(16) + 4);
-  const steps = run > 0 && run < 1 ? Math.abs(Math.sin(f * 0.75)) : 0;
+  const steps = during(run) * Math.abs(Math.sin(f * 0.75));
   const scare = leaping(f, { x: 470, y: 520, lift: 0 }, [{ x: 455, y: 520, lift: 0, at: cue(13), high: 90, len: 17 }]);
-  const peep = run >= 1 ? 26 * Math.max(0, wave(f, 62, 0.4)) : 0;
+  const peep = 26 * ramp(f, cue(16) + 4, cue(16) + 26) * Math.max(0, wave(f, 62, 0.4));
   const tx = scare.x + (252 - scare.x) * run + peep * 1.6;
   const ty = scare.y + (352 - scare.y) * run;
   return (
@@ -359,13 +360,13 @@ export const S3Pops: React.FC<SceneProps> = (p) => {
         s={1.14}
         lift={scare.lift + 16 * steps}
         squash={scare.squash}
-        tilt={run > 0 && run < 1 ? -12 : peep * 0.35}
+        tilt={-12 * during(run) + peep * 0.35}
         mood={f > cue(4) ? "surprised" : "happy"}
         gaze={{ x: 0.9, y: -0.2 }}
-        hands={arms(fright && run < 1 ? 1 : 0.25 * rise, 0)}
+        hands={arms(0.25 * rise + (1 - 0.25 * rise) * fright, 0)}
         feet={[
           { x: -25 - 14 * steps, y: -5 - 10 * steps },
-          { x: 25 + 14 * steps, y: -5 - 14 * (1 - steps) * (run > 0 && run < 1 ? 1 : 0) },
+          { x: 25 + 14 * steps, y: -5 - 14 * (1 - steps) * during(run) },
         ]}
         wag={0.2}
       />
@@ -416,7 +417,7 @@ export const S4Pops: React.FC<SceneProps> = (p) => {
   const show = ramp(f, cue(12), cue(14));
   const open = 0.16 + 0.3 * talk + 0.5 * show + 0.03 * wave(f, 16) * cry;
   const come = ramp(f, cue(8), cue(12));
-  const steps = come > 0 && come < 1 ? Math.abs(Math.sin(f * 0.42)) : 0;
+  const steps = during(come) * Math.abs(Math.sin(f * 0.42));
   const glint = hold(f, cue(14) - 2, cue(18), 8);
   const wow = hold(f, cue(13), cue(18) + 60, 6);
   return (
@@ -460,10 +461,10 @@ export const S4Pops: React.FC<SceneProps> = (p) => {
         mood={wow > 0.5 ? "surprised" : f > cue(5) ? "sad" : "surprised"}
         gaze={{ x: 0.95, y: -0.15 }}
         tilt={come < 1 ? 7 * (1 - come) : 0}
-        hands={wow > 0.05 ? [{ x: -50, y: -64 }, mixPt({ x: 56, y: -62 }, { x: 88, y: -150 }, wow)] : undefined}
+        hands={[{ x: -56, y: -62 }, mixPt({ x: 56, y: -62 }, { x: 88, y: -150 }, wow)]}
         feet={[
           { x: -25, y: -5 - 14 * steps },
-          { x: 25, y: -5 - 14 * (steps ? 1 - steps : 0) },
+          { x: 25, y: -5 - 14 * (1 - steps) * during(come) },
         ]}
       />
       <Reeds x={1330} y={600} f={f} seed={2} s={0.9} />
@@ -500,8 +501,12 @@ export const S5Pops: React.FC<SceneProps> = (p) => {
   ]);
   // every count is a stronger pull; the bone gives a little, and springs back
   const tug = [15, 16, 17].reduce((m, w, i) => Math.max(m, hold(f, cue(w), cue(w) + 16 + 5 * i, 6) * (0.55 + 0.22 * i)), 0);
-  const strain = Math.max(tug, 0.9 * ramp(f, cue(17) + 18, plop - 2)) * (f < plop ? 1 : 0);
+  const go = ramp(f, plop, plop + 6);
+  const strain = Math.max(tug, 0.9 * ramp(f, cue(17) + 18, plop - 2)) * (1 - go);
+  // he bends down to the bone, takes it, and leans back with it
+  const reach = ramp(f, cue(12) - 11, cue(12) - 1);
   const grabbed = f >= cue(12);
+  const take = ramp(f, cue(12), cue(12) + 12);
   const free = f >= plop;
   const flying = free && f < plop + 30;
   const landed = f >= plop + 30;
@@ -535,52 +540,52 @@ export const S5Pops: React.FC<SceneProps> = (p) => {
         head={-4 * nilaUp + 2 * strain * wave(f, 9)}
         squash={1 + 0.03 * nilaUp - 0.02 * strain * wave(f, 9)}
         sink={40}
-        hands={
-          free && nilaUp < 0.5
-            ? [{ x: -140, y: -216 + 12 * wave(f, 12) }, { x: 140, y: -216 - 12 * wave(f, 12) }]
-            : [mixPt({ x: -140, y: -80 }, { x: -136, y: -120 }, nilaUp), mixPt({ x: 140, y: -86 }, { x: 160, y: -252 }, nilaUp)]
-        }
+        hands={[
+          mixPt(mixPt({ x: -140, y: -80 }, { x: -136, y: -120 }, nilaUp), { x: -140, y: -216 + 12 * wave(f, 12) }, ramp(f, plop + 4, plop + 16)),
+          mixPt(mixPt({ x: 140, y: -86 }, { x: 160, y: -252 }, nilaUp), { x: 140, y: -216 - 12 * wave(f, 12) }, ramp(f, plop + 4, plop + 16)),
+        ]}
         wiggle={0.3 + strain}
       />
       <WaveCard x={nx - 10} y={406} len={330} f={f} seed={1} tall={26} />
       <Timo
         f={f}
-        x={j.x + 10 * strain}
+        x={j.x + 10 * strain - 45 * reach * (1 - take)}
         y={j.y}
         s={1.08}
         lift={j.lift + cheer.lift}
-        squash={(cheer.lift || landed ? cheer.squash : 1) * j.squash * (1 + 0.05 * strain)}
-        pivot={flying ? 112 : 0}
-        tilt={flying ? 360 * ramp(f, plop, plop + 28, (t) => t) : 17 * strain + 1.6 * strain * wave(f, 5)}
+        squash={cheer.squash * j.squash * (1 + 0.05 * strain)}
+        pivot={112 * go}
+        tilt={(flying ? 360 * ramp(f, plop, plop + 28, (t) => t) : 0) + 17 * strain + 1.6 * strain * wave(f, 5)}
         mood={landed ? "squint" : flying ? "surprised" : strain > 0.15 ? "squint" : "happy"}
         talk={talk}
         gaze={f < cue(10) ? { x: 0.9, y: -0.1 } : { x: -0.8, y: -0.1 }}
         hands={
-          free
-            ? [{ x: -82, y: -180 + 8 * wave(f, 14) }, { x: 84, y: -166 + 8 * wave(f, 14) }]
-            : grabbed
-              ? [{ x: -46 - 6 * strain, y: -104 }, { x: -30 - 6 * strain, y: -92 }]
-              : j.air
-                ? arms(j.air)
-                : [mixPt({ x: -56, y: -62 }, { x: -44, y: -82 }, brave), mixPt({ x: 56, y: -62 }, { x: 20, y: -96 + 6 * wave(f, 12) }, brave)]
-        }
-        elbows={grabbed && !free ? [22, 26] : undefined}
-        feet={
-          grabbed && !free
+          grabbed
             ? [
-                { x: -34, y: -5 },
-                { x: 22, y: -5 },
+                mixPt(mixPt({ x: -70, y: -92 }, { x: -46 - 6 * strain, y: -104 }, take), { x: -82, y: -180 + 8 * wave(f, 14) }, go),
+                mixPt(mixPt({ x: -57, y: -76 }, { x: -30 - 6 * strain, y: -92 }, take), { x: 84, y: -166 + 8 * wave(f, 14) }, go),
               ]
-            : undefined
+            : j.air
+              ? arms(j.air)
+              : [
+                  mixPt(mixPt({ x: -56, y: -62 }, { x: -44, y: -82 }, brave), { x: -70, y: -92 }, reach),
+                  mixPt(mixPt({ x: 56, y: -62 }, { x: 20, y: -96 + 6 * wave(f, 12) }, brave), { x: -57, y: -76 }, reach),
+                ]
         }
+        elbows={[22, 26]}
+        elbowMix={reach * (1 - go)}
+        feet={[
+          { x: -25 - 9 * reach * (1 - go), y: -5 },
+          { x: 25 - 3 * reach * (1 - go), y: -5 },
+        ]}
         hold={
           grabbed ? (
-            <g transform={free ? "translate(112 0)" : `translate(${-4 - 5 * strain} 0)`}>
-              <FishBone s={free ? 1.1 : 1.28} />
+            <g transform={`translate(${(-4 - 5 * strain) * take + 116 * go} 0)`}>
+              <FishBone s={1.22 + 0.06 * take - 0.18 * go} />
             </g>
           ) : null
         }
-        holdAngle={free ? -76 + 7 * wave(f, 20) : -28 - 6 * strain}
+        holdAngle={-41 + 13 * take - 6 * strain + (-48 + 7 * wave(f, 20)) * go}
         wag={0.3 + strain}
       />
       <Card x={GIGO.x} y={GIGO.y + 290} w={520} h={480} foot={0} shadow={false}>
@@ -631,7 +636,8 @@ export const S6Pops: React.FC<SceneProps> = (p) => {
   const scrub = stroke * Math.sin((f - cue(11)) * 0.72);
   const foam = ramp(f, cue(10), cue(12)) * (1 - ramp(f, cue(14) - 8, cue(14) + 6));
   const shine = ramp(f, cue(14), cue(17));
-  const steps = come > 0 && come < 1 ? Math.abs(Math.sin(f * 0.42)) : 0;
+  const steps = during(come) * Math.abs(Math.sin(f * 0.42));
+  const calm = ramp(f, cue(6) - 10, cue(6) + 2);
   const open = 0.1 + 0.6 * talk * (f < cue(4) ? 1 : 0) + 0.34 * brushing + 0.12 * shine;
   const proud = hops(f, cue(16), cue(18) + 80, 30, 22);
   return (
@@ -710,17 +716,17 @@ export const S6Pops: React.FC<SceneProps> = (p) => {
         x={1450 - 82 * come + 26 * scrub}
         y={590}
         s={1.14}
-        lift={14 * steps + (f < cue(6) ? yay.lift : 0) + proud.lift}
-        squash={proud.lift ? proud.squash : f < cue(6) ? yay.squash : 1}
+        lift={14 * steps + yay.lift + proud.lift}
+        squash={proud.squash * yay.squash}
         mood={f < cue(6) || shine > 0.4 ? "squint" : "happy"}
         gaze={{ x: -0.9, y: -0.1 }}
         tilt={-6 * brushing + 3 * scrub}
-        hands={
-          f < cue(6)
-            ? arms(1, wave(f, 12))
-            : [mixPt({ x: -56, y: -62 }, { x: -34, y: -110 }, brushing), mixPt({ x: 62, y: -160 }, { x: -58, y: -96 }, brushing)]
-        }
-        elbows={brushing > 0.3 ? [16, -28] : undefined}
+        hands={[
+          mixPt(arms(1)[0], mixPt({ x: -56, y: -62 }, { x: -34, y: -110 }, brushing), calm),
+          mixPt(arms(1, wave(f, 12))[1], mixPt({ x: 62, y: -160 }, { x: -58, y: -96 }, brushing), calm),
+        ]}
+        elbows={[16, -28]}
+        elbowMix={brushing}
         hold={come > 0.1 ? <g transform={`scale(${1.62 * pop(f, cue(7) - 4)})`}><Toothbrush foam={foam} /></g> : null}
         holdAngle={12 - 96 * brushing}
         wag={0.5}
@@ -791,19 +797,25 @@ export const S7Pops: React.FC<SceneProps> = (p) => {
   const flyLen = 24;
   const on = f >= slideTo + flyLen;
   const j = leaping(f, { x: 128, y: 540, lift: 0 }, [{ x: top.x, y: SLIDE.y + 24, lift: top.lift, at: climb - 2, high: 130, len: 24 }]);
+  const slope = (u: number) => {
+    const a = back(0.02 + 0.91 * u);
+    const b = back(0.07 + 0.91 * u);
+    return (Math.atan2(a.lift - b.lift, b.x - a.x) * 180) / Math.PI - 8;
+  };
+  const aboard = ramp(f, slideTo + flyLen, slideTo + flyLen + 10);
   let timo = { x: j.x, y: j.y, lift: j.lift, tilt: 0, squash: j.squash, sit: 0 };
   if (f >= slideFrom && f < slideTo) {
     const u = ramp(f, slideFrom, slideTo, (t) => t ** 1.5);
     const a = back(0.02 + 0.91 * u);
-    const b = back(0.07 + 0.91 * u);
-    timo = { x: a.x, y: SLIDE.y + 26, lift: a.lift - 6, tilt: (Math.atan2(a.lift - b.lift, b.x - a.x) * 180) / Math.PI - 8, squash: 1, sit: ramp(f, slideFrom, slideFrom + 6) };
+    const sit = ramp(f, slideFrom, slideFrom + 7);
+    timo = { x: a.x, y: SLIDE.y + 24 + 2 * sit, lift: a.lift - 6 * sit, tilt: slope(u) * sit, squash: 1, sit };
   } else if (f >= slideTo) {
     const u = Math.min(1, (f - slideTo) / flyLen);
     const goal = boatAt(Math.max(f, slideTo + flyLen), cue(13));
     const q = bezier(u, [end.x, end.lift], [end.x + 150, end.lift + 240], [goal.x - 60, seat + 230], [goal.x, seat]);
     const settle = f - slideTo - flyLen;
     const bump = settle >= 0 && settle < 12 ? Math.sin((Math.PI * settle) / 12) : 0;
-    timo = { x: q.x, y: SLIDE.y + (goal.y - 14 - SLIDE.y) * u, lift: q.y - 14 * bump, tilt: on ? 4 * wave(f, 30) : 14 * Math.sin(Math.PI * u), squash: 1 - 0.16 * bump, sit: 1 };
+    timo = { x: q.x, y: SLIDE.y + 26 + (goal.y - 40 - SLIDE.y) * u, lift: q.y - 6 * (1 - u) - 14 * bump, tilt: slope(1) * (1 - ramp(u, 0, 0.5)) + 14 * Math.sin(Math.PI * u) + 4 * wave(f, 30) * aboard, squash: 1 - 0.16 * bump, sit: 1 };
   }
   const wee = hold(f, cue(15) - 4, cue(18) + 60, 6);
   const dunk = on ? 14 * Math.max(0, 1 - (f - slideTo - flyLen) / 16) : 0;
@@ -848,13 +860,14 @@ export const S7Pops: React.FC<SceneProps> = (p) => {
         f={f}
         s={1.1}
         sink={(on ? 50 : 64) + dunk + 6 * wave(f, 40)}
-        turn={on ? 16 * noise(f * 2, 3) : 0}
+        turn={16 * noise(f * 2, 3) * aboard}
         mood={wee > 0.4 ? "squint" : "happy"}
         gaze={on ? undefined : { x: -0.9, y: -0.4 }}
         wiggle={0.7}
-        hands={on ? [{ x: -152, y: -90 + 16 * wave(f, 22) }, { x: 152, y: -90 - 16 * wave(f, 22) }] : undefined}
+        raise={aboard}
+        hands={[{ x: -152, y: -90 + 16 * wave(f, 22) }, { x: 152, y: -90 - 16 * wave(f, 22) }]}
       />
-      <WaveCard x={boat.x} y={boat.y + 42} len={400} f={f} seed={1} tall={34} rough={on ? 0.5 : 0} />
+      <WaveCard x={boat.x} y={boat.y + 42} len={400} f={f} seed={1} tall={34} rough={0.5 * aboard} />
       <SplashCard x={boat.x - 130} y={boat.y + 40} f={f} start={slideTo + flyLen - 1} size={0.9} seed={4} />
       <SplashCard x={boat.x + 130} y={boat.y + 40} f={f} start={slideTo + flyLen - 1} size={0.9} seed={8} />
       <Timo

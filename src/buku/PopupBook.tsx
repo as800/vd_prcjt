@@ -116,8 +116,8 @@ const poseAt = (book: PopupBuku, frame: number): Pose => {
   if (k > 0 && turn < 1) {
     const pose = mixPose(book.pages[k - 1].to, page.from, Easing.inOut(Easing.cubic)(turn));
     // step back a little, so the raised page (and even more the cover) stays in the picture
-    const back = (k === 1 ? 0.2 : 0.05) * Math.sin(Math.PI * turn);
-    return { ...pose, zoom: pose.zoom * (1 - back), sy: pose.sy + (k === 1 ? 60 : 0) * Math.sin(Math.PI * turn) };
+    const away = Math.sin(Math.PI * turn) ** 2;
+    return { ...pose, zoom: pose.zoom * (1 - (k === 1 ? 0.2 : 0.05) * away), sy: pose.sy + (k === 1 ? 60 : 0) * away };
   }
   const q = Math.max(0, Math.min(1, (frame - seg.settle) / (seg.leave - seg.settle)));
   return mixPose(page.from, page.to, Easing.inOut(Easing.sin)(q));
@@ -169,7 +169,12 @@ const tallPoseAt = (book: PopupBuku, frame: number): Pose => {
 const sceneProps = (book: PopupBuku, seg: Segment, frame: number): SceneProps => {
   const env = book.envelopes[book.pages[seg.index].id] ?? [];
   const narrOffset = seg.narr - seg.show;
-  return { f: frame - seg.show, cue: book.tl.cueFor(seg), voice: (lf) => env[Math.round(lf - narrOffset)] ?? 0 };
+  // softened over five frames: big jaws and arms follow the voice without snapping
+  const voice = (lf: number) => {
+    const i = Math.round(lf - narrOffset);
+    return Math.min(1, [1, 2, 3, 2, 1].reduce((sum, w, j) => sum + (w / 8) * (env[i + j - 2] ?? 0), 0));
+  };
+  return { f: frame - seg.show, cue: book.tl.cueFor(seg), voice };
 };
 
 // ------------------------------------------------------------------ printed pages

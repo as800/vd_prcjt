@@ -314,7 +314,8 @@ export const GigoHead: React.FC<GigoHeadProps> = ({
           <rect x={-102} y={0} width={204} height={26} fill={THROAT} opacity={0.5} />
         </Plane>
         <Plane at="translate3d(0px, 0px, 28px)" w={260} h={240} ox={130} oy={20}>
-          <path d={jawPath(0)} fill={SKIN} stroke={LINE} strokeWidth={3.5} />
+          {/* no line along the hinge, where this sheet cuts through the forehead */}
+          <path d={jawPath(0).replace(" Z", "")} fill={SKIN} stroke={LINE} strokeWidth={3.5} />
           <path d="M -52 14 C -44 90 -36 130 0 134 C 36 130 44 90 52 14 Z" fill={SKIN_LIGHT} opacity={0.7} />
           {[
             [-74, 40],

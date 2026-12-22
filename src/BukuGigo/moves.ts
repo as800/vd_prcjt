@@ -1,4 +1,5 @@
 import { ramp } from "../buku/anim";
+import type { SceneProps } from "../buku/types";
 
 /** A place on the page: x, y and the height above it. */
 export type Spot = { readonly x: number; readonly y: number; readonly lift: number };
@@ -32,7 +33,8 @@ export const leaping = (f: number, start: Spot, leaps: readonly Leap[]) => {
         x: from.x + (l.x - from.x) * k,
         y: from.y + (l.y - from.y) * k,
         lift: from.lift + (l.lift - from.lift) * k + high * 4 * k * (1 - k),
-        squash: 1 + 0.14 * Math.abs(1 - 2 * k),
+        // from the crouch into the stretch within a few frames, and out of it again for the landing
+        squash: 1 + 0.14 * Math.abs(1 - 2 * k) * Math.min(1, (l.at + len - f) / 2) * Math.min(1, (f - l.at) / 3) - 0.16 * (1 - Math.min(1, (f - l.at) / 3)),
         air: Math.sin(Math.PI * k),
         dir: Math.sign(l.x - from.x),
         land: 0,
@@ -52,11 +54,18 @@ const pick = ({ x, y, lift }: Spot) => ({ x, y, lift });
 /** Up at a, held, and down again at b, both eased over `len` frames. */
 export const hold = (f: number, a: number, b: number, len = 10) => ramp(f, a, a + len) * (1 - ramp(f, b, b + len));
 
-/** Repeated little happy hops between frames a and b. */
+/** Repeated little happy hops from frame a, for as many whole hops as fit before b. */
 export const hops = (f: number, a: number, b: number, height: number, period = 18) => {
-  if (f < a || f > b) return { lift: 0, squash: 1 };
+  if (f < a || f >= a + Math.floor((b - a) / period) * period) return { lift: 0, squash: 1 };
   const u = ((f - a) % period) / period;
   if (u < 0.2) return { lift: 0, squash: 1 - 0.13 * Math.sin((Math.PI * u) / 0.2) };
   const k = (u - 0.2) / 0.8;
-  return { lift: height * 4 * k * (1 - k), squash: 1 + 0.07 * Math.abs(1 - 2 * k) };
+  return { lift: height * 4 * k * (1 - k), squash: 1 + 0.07 * Math.abs(Math.sin(2 * Math.PI * k)) };
 };
+
+/** Mouth opening while words [from, to) are read as this character's line; opens and shuts softly. */
+export const talking = ({ f, cue, voice }: SceneProps, from: number, to: number) =>
+  voice(f) * ramp(f, cue(from) - 3, cue(from) + 3) * (1 - ramp(f, cue(to) - 3, cue(to) + 3));
+
+/** 1 while something is under way (0 < t < 1), fading in and out at both ends. */
+export const during = (t: number) => Math.max(0, Math.min(1, t * 8, (1 - t) * 8));

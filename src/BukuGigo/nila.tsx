@@ -20,6 +20,8 @@ type NilaProps = Standing & {
   readonly sink?: number;
   /** Hands [left, right] in card pixels when she stands up and uses her front legs as arms. */
   readonly hands?: readonly [Pt, Pt];
+  /** 0..1 how far the arms have come up out of the water. */
+  readonly raise?: number;
   readonly head?: number;
   readonly squash?: number;
   /** 0..1 ears wiggling. */
@@ -47,6 +49,7 @@ export const Nila: React.FC<NilaProps> = ({
   gaze,
   sink = 0,
   hands,
+  raise = 1,
   head = 0,
   squash = 1,
   wiggle = 0.25,
@@ -131,9 +134,9 @@ export const Nila: React.FC<NilaProps> = ({
           ) : null}
         </g>
       </Layer>
-      {hands ? (
+      {hands && raise > 0 ? (
         <Layer z={50} sink={sink}>
-          <g transform={st}>
+          <g transform={`${st} translate(0 ${130 * (1 - raise)})`}>
             {hold ? <g transform={`translate(${hands[1].x} ${hands[1].y}) rotate(${holdAngle})`}>{hold}</g> : null}
             {[0, 1].map((i) => (
               <g key={i}>
