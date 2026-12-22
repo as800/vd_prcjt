@@ -3,7 +3,7 @@ import { HelloWorld } from "./HelloWorld";
 import { NemesisAjax } from "./Nemesis/NemesisAjax";
 import { BUKU_FRAMES, BukuCerita } from "./BukuCerita/BukuCerita";
 import { BukuPenguin, PENGUIN_FRAMES } from "./BukuPenguin/BukuPenguin";
-import { BukuGigo, GIGO_FRAMES } from "./BukuGigo/BukuGigo";
+import { BukuGigo, BukuGigoShorts, GIGO_FRAMES } from "./BukuGigo/BukuGigo";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
@@ -35,6 +35,14 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="GigoSakitGigiShorts"
+        component={BukuGigoShorts}
+        durationInFrames={GIGO_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
       />
       <Composition
         id="NemesisAjax"

@@ -128,6 +128,11 @@ pull it out and teach him to brush. "Jangan takut menolong teman."
   standing plants, waves and splashes; `parts.tsx`: eyes, mouths, limbs, bone, toothbrush;
   `moves.ts`: leaps and hops.
 
+Composition `GigoSakitGigiShorts` is the same story in portrait (1080×1920) for YouTube Shorts.
+The text is shown large above the book, a piece at a time (`captions` in `story.ts`: the words at
+which a new piece starts), and the camera follows the animals (`shots`: camera positions, each
+starting at a word). The bottom of the picture is kept clear for the Shorts title and buttons.
+
 ### Audio
 
 Narration, word timings, sound effects and music:
@@ -151,4 +156,5 @@ then re-run the audio script (the build checks that the word counts match).
 npx remotion render BukuCerita out/BukuCerita.mp4
 npx remotion render PenguinPadangPasir out/PenguinPadangPasir.mp4
 npx remotion render GigoSakitGigi out/GigoSakitGigi.mp4
+npx remotion render GigoSakitGigiShorts out/GigoSakitGigiShorts.mp4
 ```

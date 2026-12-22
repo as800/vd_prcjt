@@ -17,7 +17,9 @@ export const PageText: React.FC<{
   readonly t: number;
   readonly titleColor?: string;
   readonly titleAccent?: string;
-}> = ({ text, words, box, t, titleColor = "#2e6b3c", titleAccent = "#e0763a" }) => {
+  /** Lay the text out in its container instead of at box.x, box.y. */
+  readonly flow?: boolean;
+}> = ({ text, words, box, t, titleColor = "#2e6b3c", titleAccent = "#e0763a", flow = false }) => {
   const tokens = Array.from(text.matchAll(/(\S+)(\s*)/g)).map((m) => ({
     word: m[1],
     br: m[2].includes("\n"),
@@ -35,10 +37,11 @@ export const PageText: React.FC<{
   return (
     <div
       style={{
-        position: "absolute",
-        left: box.x,
-        top: box.y,
+        position: flow ? "relative" : "absolute",
+        left: flow ? undefined : box.x,
+        top: flow ? undefined : box.y,
         width: box.w,
+        textWrap: flow ? "balance" : undefined,
         fontFamily: box.title ? titleFont : readFont,
         fontWeight: box.title ? 700 : box.size ? 700 : 400,
         fontSize: size,

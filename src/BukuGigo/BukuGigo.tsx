@@ -8,4 +8,7 @@ import { GIGO_BOOK } from "./story";
  */
 export const BukuGigo: React.FC = () => <PopupBook book={GIGO_BOOK} />;
 
+/** The same story in portrait (1080 × 1920), for Shorts. */
+export const BukuGigoShorts: React.FC = () => <PopupBook book={GIGO_BOOK} tall />;
+
 export const GIGO_FRAMES = GIGO_BOOK.tl.total;

@@ -1,4 +1,4 @@
-import { definePopupBook, type PopupPage, type Pose, type Room } from "../buku/PopupBook";
+import { definePopupBook, type PopupPage, type Pose, type Room, type Shot } from "../buku/PopupBook";
 import type { TextBox, Timing } from "../buku/types";
 import envelopes from "./envelopes.json";
 import {
@@ -49,6 +49,20 @@ const labels = (k: number): (TextBox & { readonly h: number })[] => [
   { x: 868, y: 730, w: 664, h: 100, from: k, size: 32 },
 ];
 
+/** A shot of the portrait version: from word `at` on, look at (fx, fy) of the page. */
+const shot = (at: Shot["at"], fx: number, zoom: number, more: Partial<Shot> = {}): Shot => ({
+  at,
+  pitch: 56,
+  yaw: 0,
+  zoom,
+  fx,
+  fy: 400,
+  sy: 1130,
+  ...more,
+});
+/** Pulled back while a page turns, so the whole book is in the picture. */
+const TURNING = shot("turn", 800, 0.58, { fy: 450, sy: 1140 });
+
 const pages: readonly PopupPage[] = [
   {
     id: "cover",
@@ -59,6 +73,8 @@ const pages: readonly PopupPage[] = [
     from: { pitch: 44, yaw: -7, zoom: 1.12, fx: 1200, fy: 450, sy: 560 },
     to: { pitch: 50, yaw: -3, zoom: 1.2, fx: 1200, fy: 450, sy: 560 },
     room: DAY,
+    shots: [shot("turn", 1200, 1.02, { pitch: 38, yaw: -5, fy: 450, sy: 1010 })],
+    captions: [],
   },
   {
     id: "s1",
@@ -69,6 +85,18 @@ const pages: readonly PopupPage[] = [
     from: view(-5, 0.95),
     to: view(4, 1),
     room: DAY,
+    shots: [
+      // stay on the cover until it has swung open, then show both pages
+      shot("turn", 1130, 0.74, { pitch: 48, fy: 450, sy: 1080 }),
+      { ...TURNING, offset: 24 },
+      shot("page", 640, 0.92, { yaw: -3 }),
+      shot(9, 560, 0.94, { yaw: -2 }),
+      shot(10, 700, 0.94),
+      shot(11, 1080, 0.94, { yaw: 2 }),
+      shot(13, 840, 0.94),
+      shot(15, 560, 0.98, { yaw: -2 }),
+    ],
+    captions: [0, 9, 12],
     ambience: { src: "sfx_hutan", volume: 0.5 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -88,6 +116,14 @@ const pages: readonly PopupPage[] = [
     from: view(5, 0.96),
     to: view(-4, 1.01, { fx: 830 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 820, 0.84, { yaw: 3 }),
+      shot(3, 1060, 1.08),
+      shot(12, 1010, 1.06, { yaw: -3 }),
+      shot(16, 760, 0.88, { yaw: -3 }),
+    ],
+    captions: [0, 9, 12],
     ambience: { src: "sfx_hutan", volume: 0.5 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -105,6 +141,15 @@ const pages: readonly PopupPage[] = [
     from: view(-5, 0.96),
     to: view(3, 1.02, { fx: 830, pitch: 60 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 800, 0.86, { yaw: -3 }),
+      shot(4, 1040, 1, { yaw: -2 }),
+      shot(8, 1110, 1.14, { yaw: 2, sy: 1180 }),
+      shot(13, 740, 0.92, { yaw: 2 }),
+      shot(15, 540, 1.12, { yaw: 3 }),
+    ],
+    captions: [0, 4, 8, 13],
     ambience: { src: "sfx_hutan", volume: 0.4 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -129,6 +174,14 @@ const pages: readonly PopupPage[] = [
     from: view(4, 0.98, { fx: 820 }),
     to: view(-4, 1.06, { fx: 850, fy: 480, pitch: 60 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 960, 0.96, { yaw: 3 }),
+      shot(5, 1100, 1.2, { yaw: 2 }),
+      shot(8, 860, 0.92),
+      shot(13, 1080, 1.36, { yaw: -3, sy: 1160 }),
+    ],
+    captions: [0, 5, 12],
     ambience: { src: "sfx_hutan", volume: 0.35 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -149,6 +202,15 @@ const pages: readonly PopupPage[] = [
     from: view(-4, 1, { fx: 820 }),
     to: view(4, 1.04, { fx: 840, pitch: 60 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 790, 0.86, { yaw: -3 }),
+      shot(7, 950, 1.02),
+      shot(12, 1100, 1.24, { yaw: 2, sy: 1180 }),
+      shot(18, 1200, 1.02, { yaw: 3, sy: 1170, offset: -8 }),
+      shot(18, 1090, 0.86, { yaw: 3, offset: 38 }),
+    ],
+    captions: [0, 7, 11, 15],
     ambience: { src: "sfx_hutan", volume: 0.35 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -168,6 +230,15 @@ const pages: readonly PopupPage[] = [
     from: view(5, 0.99, { fx: 830 }),
     to: view(-3, 1.05, { fx: 850, pitch: 60 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 1080, 0.94, { yaw: 3 }),
+      shot(6, 1160, 1.02, { yaw: 2 }),
+      shot(11, 1120, 1.2, { sy: 1160 }),
+      shot(14, 1120, 1.4, { yaw: -2, sy: 1180 }),
+      shot(18, 1080, 0.94, { yaw: -3, offset: 26 }),
+    ],
+    captions: [0, 6, 11, 14],
     ambience: { src: "sfx_hutan", volume: 0.4 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -186,6 +257,15 @@ const pages: readonly PopupPage[] = [
     from: view(-5, 0.95),
     to: view(4, 1.01, { fx: 830 }),
     room: DAY,
+    shots: [
+      TURNING,
+      shot("page", 720, 0.76, { yaw: -2 }),
+      shot(7, 500, 1, { yaw: -3 }),
+      shot(10, 740, 0.98),
+      shot(12, 1080, 0.96, { yaw: 2 }),
+      shot(15, 1210, 1.12, { yaw: 3 }),
+    ],
+    captions: [0, 7, 15],
     ambience: { src: "sfx_hutan", volume: 0.5 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
@@ -207,6 +287,13 @@ const pages: readonly PopupPage[] = [
     from: view(-4, 0.98),
     to: view(3, 1.02, { pitch: 60 }),
     room: EVENING,
+    shots: [
+      TURNING,
+      shot("page", 800, 0.88, { yaw: -3 }),
+      shot(4, 800, 1, { yaw: 2 }),
+      shot(10, 800, 0.9),
+    ],
+    captions: [0, 4, 10],
     ambience: { src: "sfx_malam", volume: 0.6 },
     sounds: [
       { src: "sfx_popup", at: "page", offset: -8, volume: 0.6 },
