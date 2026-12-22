@@ -1,18 +1,16 @@
 import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { CameraCtx } from "./camera";
+import { CurlPage, PAGE_W, rad, Shade, stripAngles } from "./curl";
 import { SPREAD_H, SPREAD_W } from "./kit";
 import { PageText } from "./PageText";
 import { type Buku, FPS } from "./timeline";
 
-export const W = SPREAD_W / 2;
-export const H = SPREAD_H;
+const W = PAGE_W;
+const H = SPREAD_H;
 const BOARD = 14;
 const BOOK_LEFT = (1920 - SPREAD_W) / 2;
 const BOOK_TOP = (1080 - SPREAD_H) / 2 + 6;
-/** A turning page is drawn as vertical strips hinged together, so it can curl. */
-const STRIPS = 10;
-const SW = W / STRIPS;
 
 /** The book being shown: its pages, timings and look. */
 export const BookCtx = createContext<Buku | null>(null);
@@ -187,83 +185,6 @@ const PageBlock: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => (
   />
 );
 
-const Shade: React.FC<{ readonly css: string }> = ({ css }) => (
-  <div style={{ position: "absolute", inset: 0, background: css, pointerEvents: "none" }} />
-);
-
-const face: React.CSSProperties = {
-  position: "absolute",
-  top: 0,
-  left: 0,
-  height: H,
-  width: SW + 1.5,
-  overflow: "hidden",
-  backfaceVisibility: "hidden",
-  WebkitBackfaceVisibility: "hidden",
-};
-
-const rad = (d: number) => (d * Math.PI) / 180;
-
-/**
- * Angle of each strip while a page turns (0 = lying right, 180 = lying left).
- * The free edge leads and the part near the spine follows, so the paper bends.
- */
-const stripAngles = (turn: number) =>
-  Array.from({ length: STRIPS }, (_, i) => {
-    const s = (i + 0.5) / STRIPS;
-    const lag = 0.3;
-    const local = Math.max(0, Math.min(1, (turn - (1 - s) * lag) / (1 - lag)));
-    return 180 * Easing.inOut(Easing.sin)(local);
-  });
-
-/** A curling page: strip i hangs on strip i-1, each turned a little more. */
-const CurlStrip: React.FC<{
-  readonly i: number;
-  readonly angles: readonly number[];
-  readonly front: number;
-  readonly back: number;
-  readonly frame: number;
-}> = ({ i, angles, front, back, frame }) => {
-  const a = angles[i];
-  const delta = a - (i === 0 ? 0 : angles[i - 1]);
-  // shade each strip with a gradient between the angles at its two edges, so the curve looks smooth
-  const n = angles.length;
-  const edgeL = i === 0 ? a - (angles[1] - a) / 2 : (angles[i - 1] + a) / 2;
-  const edgeR = i === n - 1 ? a + (a - angles[i - 1]) / 2 : (a + angles[i + 1]) / 2;
-  const dark = (deg: number) => (0.34 * Math.abs(Math.sin(rad(deg))) ** 1.4).toFixed(3);
-  const sheen = (deg: number) => (Math.max(0, Math.sin(rad(2 * deg))) * 0.12).toFixed(3);
-  const frontShade = `linear-gradient(to right, rgba(255,255,255,${sheen(edgeL)}), rgba(255,255,255,${sheen(edgeR)})), linear-gradient(to right, rgba(0,0,0,${dark(edgeL)}), rgba(0,0,0,${dark(edgeR)}))`;
-  const backShade = `linear-gradient(to left, rgba(0,0,0,${dark(edgeL)}), rgba(0,0,0,${dark(edgeR)}))`;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: i === 0 ? 0 : SW,
-        top: 0,
-        width: SW,
-        height: H,
-        transformOrigin: "left center",
-        transformStyle: "preserve-3d",
-        transform: `rotateY(${-delta}deg)`,
-      }}
-    >
-      <div style={face}>
-        <div style={{ position: "absolute", left: -i * SW, top: 0, width: W, height: H }}>
-          <PageHalf index={front} side="right" frame={frame} />
-        </div>
-        <Shade css={frontShade} />
-      </div>
-      <div style={{ ...face, transform: "rotateY(180deg)" }}>
-        <div style={{ position: "absolute", left: -(W - (i + 1) * SW), top: 0, width: W, height: H }}>
-          <PageHalf index={back} side="left" frame={frame} />
-        </div>
-        <Shade css={backShade} />
-      </div>
-      {i < STRIPS - 1 ? <CurlStrip i={i + 1} angles={angles} front={front} back={back} frame={frame} /> : null}
-    </div>
-  );
-};
-
 // ------------------------------------------------------------------ the book
 
 export const Book: React.FC = () => {
@@ -372,19 +293,12 @@ export const Book: React.FC = () => {
         ) : null}
 
         {turning && !opening ? (
-          <div
-            style={{
-              position: "absolute",
-              left: W,
-              top: 0,
-              width: SW,
-              height: H,
-              transformStyle: "preserve-3d",
-              transform: "translateZ(1px)",
-            }}
-          >
-            <CurlStrip i={0} angles={angles} front={k - 1} back={k} frame={frame} />
-          </div>
+          <CurlPage
+            angles={angles}
+            h={H}
+            front={<PageHalf index={k - 1} side="right" frame={frame} />}
+            back={<PageHalf index={k} side="left" frame={frame} />}
+          />
         ) : null}
       </div>
     </AbsoluteFill>

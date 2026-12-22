@@ -113,15 +113,17 @@ def gap_after(tok, who, next_who):
     return 0.2
 
 
-def make_voices():
+def make_voices(pages=None, voices=None, out_dir=None, dest=None):
+    """Narration for every page (defaults: this book). Other books pass their own pages and voices."""
+    pages, voices, out_dir = pages or PAGES, voices or VOICES, out_dir or OUT
     timings = {}
-    for pid, (text, speakers) in PAGES.items():
+    for pid, (text, speakers) in pages.items():
         segs = segments(text, speakers)
         parts = []
         for k, seg in enumerate(segs):
-            voice, rate, pitch = VOICES[seg["who"]]
+            voice, rate, pitch = voices[seg["who"]]
             say = " ".join(seg["toks"]).replace(Q1, "").replace(Q2, "")
-            raw = os.path.join(OUT, f"_part{k}.mp3")
+            raw = os.path.join(out_dir, f"_part{k}.mp3")
             words = asyncio.run(kit.tts(say, raw, voice, rate, pitch))
             x = decode(raw)
             os.remove(raw)
@@ -145,16 +147,16 @@ def make_voices():
         peak = np.max(np.abs(y))
         if peak > 0.97:
             y *= 0.97 / peak
-        wav = os.path.join(OUT, f"narasi_{pid}.wav")
+        wav = os.path.join(out_dir, f"narasi_{pid}.wav")
         kit_write_wav(wav, y)
-        out = os.path.join(OUT, f"narasi_{pid}.mp3")
+        out = os.path.join(out_dir, f"narasi_{pid}.mp3")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-b:a", "160k", out], check=True)
         os.remove(wav)
         word_times = [[max(0.0, round(s, 3)), max(0.0, round(e, 3))] for s, e in word_times]
         timings[pid] = {"duration": round(kit.duration(out), 3), "words": word_times}
         who = " + ".join(f"{s['who']}({len(s['toks'])})" for s in segs)
         print(f"{pid}: {timings[pid]['duration']:.2f}s  {who}")
-    with open(TIMINGS, "w") as fh:
+    with open(dest or TIMINGS, "w") as fh:
         json.dump(timings, fh, indent=1)
 
 

@@ -1,14 +1,22 @@
-import type { BookDef } from "./types";
+import type { BookDef, Timing } from "./types";
 
 export const FPS = 30;
-/** Frames for turning one page, and for opening the cover. */
-export const TURN = 46;
-export const OPEN = 52;
-/** Pause after a page lands before reading, and after reading before turning. */
-const LEAD = 12;
-const TAIL = 36;
-const COVER_LEAD = 26;
-const END_HOLD = 96;
+
+/** The rhythm of a book, in frames. */
+export type Pace = {
+  /** Turning one page, and opening the cover. */
+  readonly turn: number;
+  readonly open: number;
+  /** Pause after a page lands before reading, and after reading before turning. */
+  readonly lead: number;
+  readonly tail: number;
+  /** Before the title is read, after it, and after the last word of the book. */
+  readonly coverLead: number;
+  readonly coverTail: number;
+  readonly endHold: number;
+};
+
+const PACE: Pace = { turn: 46, open: 52, lead: 12, tail: 36, coverLead: 26, coverTail: 24, endHold: 96 };
 export const FADE_OUT = 36;
 
 const toFrames = (s: number) => Math.round(s * FPS);
@@ -36,7 +44,16 @@ export type Timeline = {
 };
 
 /** Lays the pages out in time from the narration lengths. */
-export const makeTimeline = ({ pages, timings }: Pick<BookDef, "pages" | "timings">): Timeline => {
+export const makeTimeline = ({
+  pages,
+  timings,
+  pace,
+}: {
+  readonly pages: readonly { readonly id: string; readonly text: string }[];
+  readonly timings: Readonly<Record<string, Timing>>;
+  readonly pace?: Partial<Pace>;
+}): Timeline => {
+  const { turn, open, lead, tail, coverLead, coverTail, endHold } = { ...PACE, ...pace };
   // The narration is generated from the same text: catch any drift early.
   for (const p of pages) {
     const n = p.text.split(/\s+/).length;
@@ -50,16 +67,16 @@ export const makeTimeline = ({ pages, timings }: Pick<BookDef, "pages" | "timing
   pages.forEach((p, index) => {
     const dur = toFrames(timings[p.id].duration);
     if (index === 0) {
-      const narr = COVER_LEAD;
-      segments.push({ index, show: 0, settle: 0, narr, narrEnd: narr + dur, leave: narr + dur + 24 });
+      const narr = coverLead;
+      segments.push({ index, show: 0, settle: 0, narr, narrEnd: narr + dur, leave: narr + dur + coverTail });
       return;
     }
     const show = segments[index - 1].leave;
-    const settle = show + (index === 1 ? OPEN : TURN);
-    const narr = settle + LEAD;
+    const settle = show + (index === 1 ? open : turn);
+    const narr = settle + lead;
     const narrEnd = narr + dur;
     const last = index === pages.length - 1;
-    segments.push({ index, show, settle, narr, narrEnd, leave: narrEnd + (last ? END_HOLD : TAIL) });
+    segments.push({ index, show, settle, narr, narrEnd, leave: narrEnd + (last ? endHold : tail) });
   });
 
   const cueFor = (seg: Segment) => (word: number) => {
@@ -74,8 +91,7 @@ export const makeTimeline = ({ pages, timings }: Pick<BookDef, "pages" | "timing
       if (frame >= segments[i].show) k = i;
     }
     const seg = segments[k];
-    const turn = k === 0 ? 1 : Math.min(1, (frame - seg.show) / (seg.settle - seg.show));
-    return { k, turn };
+    return { k, turn: k === 0 ? 1 : Math.min(1, (frame - seg.show) / (seg.settle - seg.show)) };
   };
 
   return { segments, total: segments[segments.length - 1].leave, cueFor, stateAt };

@@ -35,6 +35,12 @@ export type Cue = {
   readonly volume?: number;
 };
 
+/** What you hear on a page besides the narration. */
+export type Sounds = {
+  readonly ambience?: { readonly src: string; readonly volume: number };
+  readonly sounds?: readonly Cue[];
+};
+
 export type Page = {
   readonly id: string;
   /** Where the camera slowly pushes in (spread pixels). */
@@ -44,9 +50,7 @@ export type Page = {
   readonly boxes: readonly TextBox[];
   /** The animated picture; null for the cover, which is drawn by the book's Cover. */
   readonly Scene: React.FC<SceneProps> | null;
-  readonly ambience?: { readonly src: string; readonly volume: number };
-  readonly sounds?: readonly Cue[];
-};
+} & Sounds;
 
 /** Narration length and the [start, end] seconds of every printed word. */
 export type Timing = {

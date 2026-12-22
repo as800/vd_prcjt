@@ -84,6 +84,16 @@ The book itself is shared by every story, in `src/buku/`:
 - `kit.tsx`: shared drawing pieces (sky, clouds, sun, speech bubbles, grass, flowers, butterflies).
 - `anim.ts`: motion helpers (noise, eye darts, hop squash and stretch, springs, walk).
 - `types.ts`: the shape of a story (`Page`, `TextBox`, `BookDef`).
+- `curl.tsx`, `BookAudio.tsx`: the curling page and the sound, shared with the pop-up book.
+
+A story can also be a pop-up book, lying flat on a table, with the pictures standing up from it:
+
+- `PopupBook.tsx`: the table, the book as a solid object, the camera (`Pose`: `pitch` is how low it
+  looks across the book, `yaw`, `zoom`) and `definePopupBook()`. A page has a painted `Ground`
+  (1600×900) and standing `Pops`.
+- `popup.tsx`: `Card` (a cut-out standing at x, y on the page; `lift` raises it) and `Layer` (sheets
+  of a card, a few pixels in front of each other). Cards rise when a page lands, fold before it
+  turns, and throw shadows on the paper.
 
 Each story has a folder with `story.ts` (page text, text placement and sounds per page),
 `scenes.tsx` (the animated illustrations, one per 1600×620 spread), its characters,
@@ -107,6 +117,17 @@ Piko and Bara speak their quoted lines in their own voices (Piko high, Bara deep
   fennec fox; `nature.tsx`: palms, icebergs, snow, moon, splashes, footprints; `geom.ts`:
   tapered strokes, waves and particles.
 
+### "Gigo Sakit Gigi" (pop-up book)
+
+Composition `GigoSakitGigi` (about 2 min 19 s), in `src/BukuGigo/`: Timo the monkey and Nila the
+hippo are frightened by a big crocodile, but Gigo only has a fish bone stuck in his teeth. They
+pull it out and teach him to brush. "Jangan takut menolong teman."
+
+- `timo.tsx`, `nila.tsx`: layered cards; `gigo.tsx`: `GigoHead`, a head of 3D paper planes whose jaws
+  open towards the reader, and `GigoSide`, his side view; `jungle.tsx`: painted ground and
+  standing plants, waves and splashes; `parts.tsx`: eyes, mouths, limbs, bone, toothbrush;
+  `moves.ts`: leaps and hops.
+
 ### Audio
 
 Narration, word timings, sound effects and music:
@@ -115,6 +136,7 @@ Narration, word timings, sound effects and music:
 pip install edge-tts numpy
 python3 scripts/make_buku_audio.py      # Kuku; needs speech.platform.bing.com
 python3 scripts/make_penguin_audio.py   # Piko and Bara (narrator and character voices)
+python3 scripts/make_gigo_audio.py      # Gigo, Timo and Nila
 python3 scripts/make_buku_audio.py --env-only     # only redo envelopes.json (lip-sync)
 python3 scripts/make_penguin_audio.py --sfx-only  # only redo sound effects and music
 python3 scripts/make_buku_kertas.py     # paper texture (numpy, Pillow)
@@ -128,4 +150,5 @@ then re-run the audio script (the build checks that the word counts match).
 ```console
 npx remotion render BukuCerita out/BukuCerita.mp4
 npx remotion render PenguinPadangPasir out/PenguinPadangPasir.mp4
+npx remotion render GigoSakitGigi out/GigoSakitGigi.mp4
 ```
