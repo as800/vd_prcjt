@@ -621,38 +621,44 @@ const Caption: React.FC<{ readonly frame: number }> = ({ frame }) => {
   const cue = book.tl.cueFor(seg);
   const f = frame - seg.show;
   const starts = page.captions.map((w, i) => (i === 0 ? seg.settle - seg.show + 4 : cue(w) - 7));
-  const i = starts.reduce((m, s, n) => (f >= s ? n : m), -1);
-  if (i < 0) return null;
   const last = k === book.pages.length - 1;
-  const from = page.captions[i];
-  const to = page.captions[i + 1] ?? book.timings[page.id].words.length;
-  const title = last && i === page.captions.length - 1;
-  const away = last ? 0 : interpolate(frame, [seg.leave - 9, seg.leave - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const p = pop(f, starts[i], 190, 17);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 232, height: 330, display: "flex", justifyContent: "center", alignItems: "center" }}>
-      <div
-        style={{
-          padding: title ? 0 : "20px 44px 26px",
-          borderRadius: "44px 52px 42px 56px",
-          backgroundColor: title ? undefined : "#fff9e8",
-          border: title ? undefined : "5px solid rgba(214,178,110,0.75)",
-          boxShadow: title ? undefined : "0 14px 34px rgba(40,20,5,0.38)",
-          opacity: Math.min(1, p * 1.6) * (1 - away),
-          transform: `translateY(${(1 - p) * 34 - away * 40}px) scale(${0.86 + 0.14 * p}) rotate(${(i % 2 ? 0.7 : -0.7) + 0.4 * noise(frame, 5)}deg)`,
-        }}
-      >
-        <PageText
-          flow
-          text={page.text}
-          words={book.timings[page.id].words}
-          box={{ x: 0, y: 0, w: title ? 900 : 800, from, to, size: title ? 170 : 60, align: "center", title }}
-          t={(frame - seg.narr) / FPS}
-          titleColor="#ffd75e"
-          titleAccent="#ffd75e"
-        />
-      </div>
-    </div>
+    <>
+      {starts.map((start, i) => {
+        // each card floats away while the next one pops up; the last one goes before the page turns
+        const next = starts[i + 1];
+        const [a, b] = next !== undefined ? [next - 5, next + 2] : last ? [1e8, 1e9] : [seg.leave - seg.show - 9, seg.leave - seg.show - 1];
+        const away = interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        if (f < start || away >= 1) return null;
+        const title = last && next === undefined;
+        const p = pop(f, start, 190, 17);
+        return (
+          <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 232, height: 330, display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <div
+              style={{
+                padding: title ? 0 : "20px 44px 26px",
+                borderRadius: "44px 52px 42px 56px",
+                backgroundColor: title ? undefined : "#fff9e8",
+                border: title ? undefined : "5px solid rgba(214,178,110,0.75)",
+                boxShadow: title ? undefined : "0 14px 34px rgba(40,20,5,0.38)",
+                opacity: Math.min(1, p * 1.6) * (1 - away),
+                transform: `translateY(${(1 - p) * 34 - away * 40}px) scale(${0.86 + 0.14 * p}) rotate(${(i % 2 ? 0.7 : -0.7) + 0.4 * noise(frame, 5)}deg)`,
+              }}
+            >
+              <PageText
+                flow
+                text={page.text}
+                words={book.timings[page.id].words}
+                box={{ x: 0, y: 0, w: title ? 900 : 800, from: page.captions[i], to: page.captions[i + 1] ?? book.timings[page.id].words.length, size: title ? 170 : 60, align: "center", title }}
+                t={(frame - seg.narr) / FPS}
+                titleColor="#ffd75e"
+                titleAccent="#ffd75e"
+              />
+            </div>
+          </div>
+        );
+      })}
+    </>
   );
 };
 
