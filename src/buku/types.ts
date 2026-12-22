@@ -1,4 +1,5 @@
 import type React from "react";
+import type { Moment, Piece } from "./shorts";
 
 /**
  * Every spread is one 1600 × 620 illustration (left page 0–800, right page 800–1600).
@@ -41,6 +42,18 @@ export type Sounds = {
   readonly sounds?: readonly Cue[];
 };
 
+/**
+ * A camera position for the portrait version (Shorts), held from a word (or a moment) on: the point
+ * fx, fy of the spread is shown in the middle of the screen, sy px from the top, `zoom` times enlarged.
+ * On the closed cover, which lies on the right half of the book, fx is 800–1614.
+ */
+export type SpreadShot = Moment & {
+  readonly zoom: number;
+  readonly fx: number;
+  readonly fy: number;
+  readonly sy: number;
+};
+
 export type Page = {
   readonly id: string;
   /** Where the camera slowly pushes in (spread pixels). */
@@ -50,6 +63,9 @@ export type Page = {
   readonly boxes: readonly TextBox[];
   /** The animated picture; null for the cover, which is drawn by the book's Cover. */
   readonly Scene: React.FC<SceneProps> | null;
+  /** Portrait version: the camera goes from shot to shot, and the text is shown in these pieces. */
+  readonly shots?: readonly SpreadShot[];
+  readonly captions?: readonly Piece[];
 } & Sounds;
 
 /** Narration length and the [start, end] seconds of every printed word. */

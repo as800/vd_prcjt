@@ -8,4 +8,7 @@ import { PENGUIN } from "./story";
  */
 export const BukuPenguin: React.FC = () => <PictureBook book={PENGUIN} />;
 
+/** The same story in portrait (1080 × 1920), for Shorts. */
+export const BukuPenguinShorts: React.FC = () => <PictureBook book={PENGUIN} tall />;
+
 export const PENGUIN_FRAMES = PENGUIN.tl.total;

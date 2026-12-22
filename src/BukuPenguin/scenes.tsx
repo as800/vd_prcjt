@@ -53,6 +53,10 @@ const onCurve = (c: readonly [number, number][], t: number) => {
   return { x: p.x, y: p.y, a: deg(Math.atan2(q.y - r.y, q.x - r.x)) };
 };
 
+/** A slide that runs out on flat ground: the slope at the foot of the curve levels off between u0 and u1. */
+const levelling = (c: readonly [number, number][], u: number, u0: number, u1: number) =>
+  onCurve(c, 1).a * (1 - ramp(u, u0, u1));
+
 /** A jump along an arc from a to b between frames start and start + len (k = 0..1). */
 const arc = (a: Pt, b: Pt, height: number, f: number, start: number, len: number) => {
   const k = clamp01((f - start) / len);
@@ -109,7 +113,7 @@ export const IceScene: React.FC<SceneProps> = (p) => {
   const slidePos = (fr: number) => {
     const u = slideT(fr);
     if (u < 0.6) return onCurve(MOUND, u / 0.6);
-    return { x: lerp(650, 930, (u - 0.6) / 0.4), y: 556, a: 0 };
+    return { x: lerp(650, 930, (u - 0.6) / 0.4), y: 556, a: levelling(MOUND, u, 0.6, 0.72) };
   };
   const standUp = s0 + 100;
   const walkTo = ramp(f, standUp + 14, standUp + 54);
@@ -118,8 +122,8 @@ export const IceScene: React.FC<SceneProps> = (p) => {
     const hop = jump(f, cue(8) - 4, 34, 18);
     piko = (
       <Piko
-        x={204}
-        y={342}
+        x={210}
+        y={340}
         f={f}
         s={0.8}
         wave={ramp(f, cue(1) - 8, cue(1) + 2) * (1 - ramp(f, cue(3), cue(4)))}
@@ -134,7 +138,8 @@ export const IceScene: React.FC<SceneProps> = (p) => {
   } else if (f < standUp) {
     const sp = slidePos(f);
     const flop = jump(f, s0, 26, 10);
-    piko = <Piko x={sp.x} y={sp.y} f={f} s={0.8} pose="slide" lean={sp.a} lift={flop.lift} mood="squint" flap={0.3} seed={2} />;
+    const lie = ramp(f, s0, s0 + 10);
+    piko = <Piko x={sp.x} y={sp.y} f={f} s={0.8} lie={lie} lean={sp.a * lie} lift={flop.lift} mood="squint" flap={0.6 - 0.3 * lie} seed={2} />;
   } else {
     const up = jump(f, standUp, 30, 14);
     const looking = f > cue(14);
@@ -144,11 +149,12 @@ export const IceScene: React.FC<SceneProps> = (p) => {
         y={556}
         f={f}
         s={0.8}
+        lie={1 - ramp(f, standUp, standUp + 10)}
         lift={up.lift}
         squash={up.squash}
         waddle={walkTo > 0 && walkTo < 1 ? 0.3 : 0}
         gaze={looking ? { x: 1, y: -0.5 } : undefined}
-        flap={f > cue(16) ? 0.55 * (1 - ramp(f, cue(18) + 20, cue(18) + 40)) : 0}
+        flap={f > cue(16) ? 0.55 * (1 - ramp(f, cue(18) + 20, cue(18) + 40)) : 0.3 * (1 - ramp(f, standUp, standUp + 12))}
         mood={f > cue(16) ? "squint" : "happy"}
         seed={2}
       />
@@ -252,6 +258,8 @@ export const SeaScene: React.FC<SceneProps> = (p) => {
             y={-30 * melt}
             f={f}
             s={0.72}
+            lie={1 - ramp(f, wake, wake + 9)}
+            wind={0}
             lift={startle.lift}
             squash={startle.squash}
             mood={worried ? "worried" : "surprised"}
@@ -262,7 +270,7 @@ export const SeaScene: React.FC<SceneProps> = (p) => {
             seed={2}
           />
         ) : (
-          <Piko x={-10} y={-28} f={f} s={0.72} pose="slide" mood="sleepy" wind={0} seed={2} />
+          <Piko x={-8} y={-30} f={f} s={0.72} pose="slide" mood="sleepy" wind={0} seed={2} />
         )}
       </g>
       {awake ? null : <Zzz f={f} x={fx + 50} y={fy - 70} until={wake - 10} />}
@@ -496,7 +504,8 @@ export const OasisScene: React.FC<SceneProps> = (p) => {
   // Piko swims back and forth
   const sw = (fr: number) => 920 + 150 * Math.sin((fr - swimFrom) / 48 - Math.PI / 2);
   const swimX = sw(f);
-  const dir = sw(f + 1) - swimX;
+  const dir = sw(f + 0.5) - sw(f - 0.5);
+  const face = Math.sin((Math.PI / 2) * Math.max(-1, Math.min(1, dir / 0.4)));
   const happy = f > cue(13) - 6;
   const leap = jump(f, cue(13) - 2, 34, 18);
   let piko: React.ReactNode = null;
@@ -511,9 +520,13 @@ export const OasisScene: React.FC<SceneProps> = (p) => {
       </g>
     );
   } else if (f >= swimFrom) {
+    // he comes up out of the water: what is still below the surface stays hidden
     piko = (
-      <g>
-        <Piko x={swimX} y={510} f={f} s={0.6} pose="slide" flip={dir < 0} mood={happy ? "squint" : "happy"} flap={1} wind={0.3} lift={leap.lift} shadow={false} seed={2} />
+      <g clipPath={f < swimFrom + 30 ? `url(#${id}-above)` : undefined}>
+        <clipPath id={`${id}-above`}>
+          <rect x={0} y={0} width={1600} height={526} />
+        </clipPath>
+        <Piko x={swimX} y={510 + 46 * (1 - pop(f, swimFrom, 150, 13))} f={f} s={0.6} pose="slide" face={face} mood={happy ? "squint" : "happy"} flap={1} wind={0.3} lift={leap.lift} shadow={false} seed={2} />
       </g>
     );
   }
@@ -585,20 +598,26 @@ export const NightScene: React.FC<SceneProps> = (p) => {
   const pikoAt = (fr: number) => {
     const u = pT(fr);
     if (u < 0.85) return onCurve(SLOPE, 0.3 + (0.7 * u) / 0.85);
-    return { x: lerp(1080, 1380, (u - 0.85) / 0.15), y: 550, a: 0 };
+    return { x: lerp(1080, 1380, (u - 0.85) / 0.15), y: 550, a: levelling(SLOPE, u, 0.85, 0.93) };
   };
-  const couch = ramp(f, cue(17) - 16, cue(17) - 6, Easing.out(Easing.back(2)));
+  const couch = ramp(f, cue(17) - 24, cue(17) - 6, Easing.out(Easing.back(1.4)));
   const bStart = cue(17) - 6;
   const bT = (fr: number) => ramp(fr, bStart, cue(18) + 16, Easing.inOut(Easing.quad));
   const baraAt = (fr: number) => {
     const u = bT(fr);
     if (u < 0.9) return onCurve(SLOPE, 0.02 + (0.98 * u) / 0.9);
-    return { x: 1080, y: 550, a: 0 };
+    return { x: 1080, y: 550, a: levelling(SLOPE, u, 0.9, 1) };
   };
   const bp = f < bStart ? onCurve(SLOPE, 0.02) : baraAt(f);
   const pp = f < pStart ? onCurve(SLOPE, 0.3) : pikoAt(f);
-  const waiting = f > cue(15) + 10;
-  const pSliding = f >= pStart && pT(f) < 1;
+  // Piko flops onto the belly, and at the foot of the dune stands up and turns around to watch Bara
+  const pStop = cue(15) + 10;
+  const waiting = f > pStop + 12;
+  const lie = ramp(f, pStart - 3, pStart + 8) * (1 - ramp(f, pStop, pStop + 10));
+  const face = Math.cos(Math.PI * ramp(f, pStop + 11, pStop + 20, Easing.inOut(Easing.sin)));
+  const flop = jump(f, pStart - 3, 22, 11);
+  const getUp = jump(f, pStop, 26, 12);
+  const turnHop = jump(f, pStop + 12, 12, 9);
   const laughing = f > cue(18) + 10;
   const hops = jump(f, cue(7) - 2, 30, 14);
   const hops2 = jump(f, cue(9) - 2, 30, 14);
@@ -652,12 +671,12 @@ export const NightScene: React.FC<SceneProps> = (p) => {
         y={pp.y}
         f={f}
         s={0.66}
-        pose={pSliding ? "slide" : "stand"}
-        lean={pSliding ? pp.a : 0}
+        lie={lie}
+        lean={pp.a * lie}
         mood={f > cue(7) - 4 ? "squint" : "happy"}
-        lift={hops.lift + hops2.lift + laughHop.lift}
+        lift={hops.lift + hops2.lift + laughHop.lift + flop.lift + getUp.lift + turnHop.lift}
         squash={hops.squash * hops2.squash * laughHop.squash}
-        flip={waiting}
+        face={face}
         flap={(f > cue(7) - 4 && f < cue(10)) || laughing ? 0.7 : 0}
         gaze={waiting && !laughing ? { x: 1, y: -0.5 } : undefined}
         seed={2}

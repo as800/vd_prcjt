@@ -29,7 +29,11 @@ type PikoProps = {
   readonly s?: number;
   /** Face left instead of right. */
   readonly flip?: boolean;
+  /** Turning around like a paper puppet: 1 faces right, -1 left (instead of `flip`). */
+  readonly face?: number;
   readonly pose?: PikoPose;
+  /** Between the poses: 0 standing, 1 flat on the belly (instead of `pose`). */
+  readonly lie?: number;
   readonly mood?: PikoMood;
   /** 0..1 beak opening while speaking. */
   readonly talk?: number;
@@ -203,26 +207,37 @@ export const Piko: React.FC<PikoProps> = (props) => {
     y,
     s = 1,
     flip = false,
+    face = flip ? -1 : 1,
     pose = "stand",
+    lie = pose === "slide" ? 1 : 0,
     lift = 0,
     squash = 1,
     lean = 0,
     shadow = true,
   } = props;
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${face * s} ${s})`}>
       {shadow ? (
         <ellipse
           cx={0}
           cy={2}
-          rx={(pose === "slide" ? 70 : 44) * (1 - Math.min(0.5, lift / 160))}
+          rx={(44 + 26 * lie) * (1 - Math.min(0.5, lift / 160))}
           ry={8}
           fill="rgba(30,40,60,0.22)"
         />
       ) : null}
       <g transform={`translate(0 ${-lift}) rotate(${lean} 0 -40)`}>
         <g transform={`scale(${2 - squash} ${squash})`}>
-          {pose === "slide" ? <Sliding {...props} /> : <Standing {...props} />}
+          {/* tipping over: both drawings turn around the middle of the body and swap halfway */}
+          {lie >= 0.5 ? (
+            <g transform={`translate(0 ${-22 * (1 - lie)}) rotate(${-90 * (1 - lie)} 0 -42)`}>
+              <Sliding {...props} />
+            </g>
+          ) : (
+            <g transform={`translate(0 ${22 * lie}) rotate(${90 * lie} 0 -64)`}>
+              <Standing {...props} />
+            </g>
+          )}
         </g>
       </g>
     </g>

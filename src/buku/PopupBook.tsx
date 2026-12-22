@@ -1,10 +1,11 @@
 import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { noise, pop } from "./anim";
+import { noise } from "./anim";
 import { BookAudio, fadeOutAt } from "./BookAudio";
 import { CurlPage, PAGE_W, rad, Shade, stripAngles } from "./curl";
 import { PageText } from "./PageText";
 import { FLOOR_H, FLOOR_W, PopCtx, type PopMode } from "./popup";
+import { Captions, glide, type Moment, type Piece, TallCtx } from "./shorts";
 import { FADE_OUT, FPS, makeTimeline, type Pace, type Segment } from "./timeline";
 import type { SceneProps, Sounds, TextBox, Timing } from "./types";
 
@@ -26,11 +27,7 @@ export type Pose = {
 };
 
 /** A camera position for the portrait version, held from a word (or a moment) on. */
-export type Shot = Pose & {
-  /** "turn": while the page is turned onto; "page": when it has landed; or a word of the text. */
-  readonly at: "turn" | "page" | number;
-  readonly offset?: number;
-};
+export type Shot = Pose & Moment;
 
 /** The light in the room around the book. */
 export type Room = {
@@ -56,7 +53,7 @@ export type PopupPage = Sounds & {
   /** Portrait version (Shorts): the camera goes from shot to shot, following the action… */
   readonly shots: readonly Shot[];
   /** …and the text appears above the book, in pieces that start at these words. */
-  readonly captions: readonly number[];
+  readonly captions: readonly Piece[];
   /** Shaking of the whole book at a frame, in pixels. */
   readonly shake?: (f: number, cue: (word: number) => number) => number;
 };
@@ -80,8 +77,6 @@ export const definePopupBook = (def: PopupDef) => ({ ...def, tl: makeTimeline(de
 export type PopupBuku = ReturnType<typeof definePopupBook>;
 
 const Ctx = createContext<PopupBuku | null>(null);
-/** Portrait: the text is shown above the book instead of on the page. */
-const TallCtx = createContext(false);
 const useBook = () => {
   const book = useContext(Ctx);
   if (!book) throw new Error("A pop-up book part was drawn outside its provider.");
@@ -123,46 +118,16 @@ const poseAt = (book: PopupBuku, frame: number): Pose => {
   return mixPose(page.from, page.to, Easing.inOut(Easing.sin)(q));
 };
 
-/** The shot at a frame, before smoothing. */
-const shotAt = (book: PopupBuku, frame: number): Pose => {
-  const { k } = book.tl.stateAt(Math.max(0, frame));
-  const seg = book.tl.segments[k];
-  const cue = book.tl.cueFor(seg);
-  const { shots } = book.pages[k];
-  let now = shots[0];
-  for (const s of shots) {
-    const at = s.at === "turn" ? 0 : s.at === "page" ? seg.settle - seg.show : cue(s.at);
-    if (frame - seg.show >= at + (s.offset ?? 0)) now = s;
-  }
-  return now;
-};
-
-/** The portrait camera glides between shots: an average of the shots around this frame. */
-const GLIDE = 17;
 const tallPoseAt = (book: PopupBuku, frame: number): Pose => {
-  let sum: Pose = { pitch: 0, yaw: 0, zoom: 0, fx: 0, fy: 0, sy: 0 };
-  let total = 0;
-  for (let j = -GLIDE; j <= GLIDE; j++) {
-    const w = Math.cos((Math.PI * j) / (2 * GLIDE + 2)) ** 2;
-    const s = shotAt(book, frame + j);
-    sum = {
-      pitch: sum.pitch + w * s.pitch,
-      yaw: sum.yaw + w * s.yaw,
-      zoom: sum.zoom + w * s.zoom,
-      fx: sum.fx + w * s.fx,
-      fy: sum.fy + w * s.fy,
-      sy: sum.sy + w * s.sy,
-    };
-    total += w;
-  }
+  const mean = glide(book, frame);
   return {
-    pitch: sum.pitch / total,
-    yaw: sum.yaw / total,
+    pitch: mean((s) => s.pitch),
+    yaw: mean((s) => s.yaw),
     // breathing in and out a little, so a held shot is never frozen
-    zoom: (sum.zoom / total) * (1 + 0.012 * noise(frame, 12)),
-    fx: sum.fx / total + 8 * noise(frame, 15),
-    fy: sum.fy / total,
-    sy: sum.sy / total,
+    zoom: mean((s) => s.zoom) * (1 + 0.012 * noise(frame, 12)),
+    fx: mean((s) => s.fx) + 8 * noise(frame, 15),
+    fy: mean((s) => s.fy),
+    sy: mean((s) => s.sy),
   };
 };
 
@@ -610,58 +575,6 @@ const Wall: React.FC<{ readonly room: Room; readonly frame: number; readonly wid
   </AbsoluteFill>
 );
 
-// ------------------------------------------------------------------ text above the book (portrait)
-
-/** The piece of text being read, on a paper card above the book, clear of the buttons of Shorts. */
-const Caption: React.FC<{ readonly frame: number }> = ({ frame }) => {
-  const book = useBook();
-  const { k } = book.tl.stateAt(frame);
-  const seg = book.tl.segments[k];
-  const page = book.pages[k];
-  const cue = book.tl.cueFor(seg);
-  const f = frame - seg.show;
-  const starts = page.captions.map((w, i) => (i === 0 ? seg.settle - seg.show + 4 : cue(w) - 7));
-  const last = k === book.pages.length - 1;
-  return (
-    <>
-      {starts.map((start, i) => {
-        // each card floats away while the next one pops up; the last one goes before the page turns
-        const next = starts[i + 1];
-        const [a, b] = next !== undefined ? [next - 5, next + 2] : last ? [1e8, 1e9] : [seg.leave - seg.show - 9, seg.leave - seg.show - 1];
-        const away = interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-        if (f < start || away >= 1) return null;
-        const title = last && next === undefined;
-        const p = pop(f, start, 190, 17);
-        return (
-          <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 232, height: 330, display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <div
-              style={{
-                padding: title ? 0 : "20px 44px 26px",
-                borderRadius: "44px 52px 42px 56px",
-                backgroundColor: title ? undefined : "#fff9e8",
-                border: title ? undefined : "5px solid rgba(214,178,110,0.75)",
-                boxShadow: title ? undefined : "0 14px 34px rgba(40,20,5,0.38)",
-                opacity: Math.min(1, p * 1.6) * (1 - away),
-                transform: `translateY(${(1 - p) * 34 - away * 40}px) scale(${0.86 + 0.14 * p}) rotate(${(i % 2 ? 0.7 : -0.7) + 0.4 * noise(frame, 5)}deg)`,
-              }}
-            >
-              <PageText
-                flow
-                text={page.text}
-                words={book.timings[page.id].words}
-                box={{ x: 0, y: 0, w: title ? 900 : 800, from: page.captions[i], to: page.captions[i + 1] ?? book.timings[page.id].words.length, size: title ? 170 : 60, align: "center", title }}
-                t={(frame - seg.narr) / FPS}
-                titleColor="#ffd75e"
-                titleAccent="#ffd75e"
-              />
-            </div>
-          </div>
-        );
-      })}
-    </>
-  );
-};
-
 // ------------------------------------------------------------------ everything together
 
 /**
@@ -718,7 +631,7 @@ export const PopupBook: React.FC<{ readonly book: PopupBuku; readonly tall?: boo
         </AbsoluteFill>
         {room.dim || (turn < 1 && prev.dim) ? <AbsoluteFill style={{ backgroundColor: dim, mixBlendMode: "multiply" }} /> : null}
         <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 56%, rgba(0,0,0,0) 52%, rgba(12,8,16,0.5) 100%)" }} />
-        {tall ? <Caption frame={frame} /> : null}
+        {tall ? <Captions book={book} frame={frame} /> : null}
         <AbsoluteFill style={{ backgroundColor: "#000", opacity: fadeOutAt(frame, tl.total, FADE_OUT) }} />
         <BookAudio book={book} />
       </AbsoluteFill>

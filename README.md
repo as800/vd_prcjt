@@ -85,6 +85,7 @@ The book itself is shared by every story, in `src/buku/`:
 - `anim.ts`: motion helpers (noise, eye darts, hop squash and stretch, springs, walk).
 - `types.ts`: the shape of a story (`Page`, `TextBox`, `BookDef`).
 - `curl.tsx`, `BookAudio.tsx`: the curling page and the sound, shared with the pop-up book.
+- `shorts.tsx`: the portrait version of a story (see below), shared with the pop-up book.
 
 A story can also be a pop-up book, lying flat on a table, with the pictures standing up from it:
 
@@ -117,6 +118,8 @@ Piko and Bara speak their quoted lines in their own voices (Piko high, Bara deep
   fennec fox; `nature.tsx`: palms, icebergs, snow, moon, splashes, footprints; `geom.ts`:
   tapered strokes, waves and particles.
 
+Composition `PenguinPadangPasirShorts` is the same story in portrait.
+
 ### "Gigo Sakit Gigi" (pop-up book)
 
 Composition `GigoSakitGigi` (about 2 min 19 s), in `src/BukuGigo/`: Timo the monkey and Nila the
@@ -128,10 +131,15 @@ pull it out and teach him to brush. "Jangan takut menolong teman."
   standing plants, waves and splashes; `parts.tsx`: eyes, mouths, limbs, bone, toothbrush;
   `moves.ts`: leaps and hops.
 
-Composition `GigoSakitGigiShorts` is the same story in portrait (1080×1920) for YouTube Shorts.
-The text is shown large above the book, a piece at a time (`captions` in `story.ts`: the words at
-which a new piece starts), and the camera follows the animals (`shots`: camera positions, each
-starting at a word). The bottom of the picture is kept clear for the Shorts title and buttons.
+Composition `GigoSakitGigiShorts` is the same story in portrait.
+
+### Portrait versions (YouTube Shorts)
+
+A story can also be shown in portrait (1080×1920), with the same narration and timing. The text is
+shown large above the book, a piece at a time (`captions` in `story.ts`: the words at which a new
+piece starts), and the camera follows the animals (`shots`: camera positions, each starting at a
+word). The bottom of the picture is kept clear for the Shorts title and buttons. For an upright
+book, draw `<PictureBook book={...} tall />`; for a pop-up book, `<PopupBook book={...} tall />`.
 
 ### Audio
 
@@ -155,6 +163,7 @@ then re-run the audio script (the build checks that the word counts match).
 ```console
 npx remotion render BukuCerita out/BukuCerita.mp4
 npx remotion render PenguinPadangPasir out/PenguinPadangPasir.mp4
+npx remotion render PenguinPadangPasirShorts out/PenguinPadangPasirShorts.mp4
 npx remotion render GigoSakitGigi out/GigoSakitGigi.mp4
 npx remotion render GigoSakitGigiShorts out/GigoSakitGigiShorts.mp4
 ```

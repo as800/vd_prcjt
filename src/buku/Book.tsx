@@ -1,9 +1,11 @@
 import React, { createContext, useContext } from "react";
-import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { noise } from "./anim";
 import { CameraCtx } from "./camera";
 import { CurlPage, PAGE_W, rad, Shade, stripAngles } from "./curl";
 import { SPREAD_H, SPREAD_W } from "./kit";
 import { PageText } from "./PageText";
+import { glide, TallCtx } from "./shorts";
 import { type Buku, FPS } from "./timeline";
 
 const W = PAGE_W;
@@ -30,6 +32,8 @@ const SpreadContent: React.FC<{
   readonly withText?: boolean;
 }> = ({ index, frame, withText = true }) => {
   const book = useBook();
+  // in portrait the text of the pages is shown above the book
+  const printed = !useContext(TallCtx) || index === 0;
   const seg = book.tl.segments[index];
   const page = book.pages[index];
   const f = frame - seg.show;
@@ -47,7 +51,7 @@ const SpreadContent: React.FC<{
       <CameraCtx.Provider value={{ q, fx: page.focus.x, fy: page.focus.y }}>
         {Scene ? <Scene f={f} cue={book.tl.cueFor(seg)} voice={voice} /> : <Cover f={f} />}
       </CameraCtx.Provider>
-      {withText
+      {withText && printed
         ? page.boxes.map((box, i) => (
             <PageText
               key={i}
@@ -79,7 +83,11 @@ const PageHalf: React.FC<{
   readonly index: number;
   readonly side: "left" | "right";
   readonly frame: number;
-}> = ({ index, side, frame }) => (
+}> = ({ index, side, frame }) => {
+  // close up (portrait) the shade in the fold is lighter, as it would fall across the characters
+  const shade = useContext(TallCtx) ? 0.6 : 1;
+  const fold = `linear-gradient(to ${side === "left" ? "left" : "right"}, rgba(70,45,20,${0.34 * shade}) 0px, rgba(70,45,20,${0.12 * shade}) 26px, rgba(0,0,0,0) 90px)`;
+  return (
   <div
     style={{
       position: "absolute",
@@ -102,12 +110,13 @@ const PageHalf: React.FC<{
         inset: 0,
         background:
           side === "left"
-            ? "linear-gradient(to left, rgba(70,45,20,0.34) 0px, rgba(70,45,20,0.12) 26px, rgba(0,0,0,0) 90px), linear-gradient(to right, rgba(255,255,255,0.18), rgba(255,255,255,0) 40px)"
-            : "linear-gradient(to right, rgba(70,45,20,0.34) 0px, rgba(70,45,20,0.12) 26px, rgba(0,0,0,0) 90px), linear-gradient(to left, rgba(0,0,0,0.08), rgba(0,0,0,0) 40px)",
+            ? `${fold}, linear-gradient(to right, rgba(255,255,255,0.18), rgba(255,255,255,0) 40px)`
+            : `${fold}, linear-gradient(to left, rgba(0,0,0,0.08), rgba(0,0,0,0) 40px)`,
       }}
     />
   </div>
-);
+  );
+};
 
 /** The printed hardcover: cover art on a board slightly larger than the pages. */
 const CoverFace: React.FC<{ readonly frame: number }> = ({ frame }) => {
@@ -187,9 +196,28 @@ const PageBlock: React.FC<{ readonly side: "left" | "right" }> = ({ side }) => (
 
 // ------------------------------------------------------------------ the book
 
+/** In portrait the camera comes close: the book is laid out this many times larger, so it stays sharp. */
+const SHARP = 2;
+
+/** How the book is placed in the portrait picture, following its shots. */
+const useTallTransform = (frame: number) => {
+  const book = useBook();
+  if (!useContext(TallCtx)) return null;
+  const mean = glide(book, frame);
+  // breathing in and out a little, so a held shot is never frozen
+  const zoom = (mean((s) => s.zoom) * (1 + 0.012 * noise(frame, 12))) / SHARP;
+  const x = mean((s) => s.fx) - 6 * noise(frame, 15);
+  const y = mean((s) => s.fy);
+  return {
+    place: `translate(540px, ${mean((s) => s.sy)}px)`,
+    look: `scale3d(${zoom}, ${zoom}, ${zoom}) translate(${-x * SHARP}px, ${-y * SHARP}px)`,
+  };
+};
+
 export const Book: React.FC = () => {
   const frame = useCurrentFrame();
   const { tl, boardColor } = useBook();
+  const tall = useTallTransform(frame);
   const { k, turn } = tl.stateAt(frame);
   const turning = k > 0 && turn < 1;
   const opening = k === 1 && turning;
@@ -209,97 +237,108 @@ export const Book: React.FC = () => {
   const land = turning ? Math.max(0, Math.sin(Math.PI * Math.max(0, (turn - 0.7) / 0.3))) : 0;
   const zoom = 1 + 0.015 * Math.sin(frame / 260);
 
-  return (
-    <AbsoluteFill style={{ perspective: 2300, perspectiveOrigin: "50% 35%" }}>
+  const parts = (
+    <>
       <div
         style={{
           position: "absolute",
-          left: BOOK_LEFT,
-          top: BOOK_TOP,
+          left: closed || opening ? W - 10 + (opening ? -(W - 10) * p : 0) : -20,
+          right: -20,
+          top: 10,
+          bottom: -40,
+          borderRadius: 30,
+          backgroundColor: "rgba(0,0,0,0.55)",
+          filter: "blur(26px)",
+          transform: "translateZ(-4px)",
+        }}
+      />
+      <Board side="right" />
+      <PageBlock side="right" />
+      {leftOpen ? (
+        <>
+          <Board side="left" />
+          <PageBlock side="left" />
+          {/* close up, the fold between the pages is a fine dark line */}
+          {tall ? <div style={{ position: "absolute", left: W - 2, top: 0, width: 4, height: H, backgroundColor: "#3b3a44" }} /> : null}
+        </>
+      ) : null}
+
+      {leftOpen ? (
+        <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+          <PageHalf index={turning ? k - 1 : k} side="left" frame={frame} />
+          {turning && angle > 90 ? (
+            <Shade css={`linear-gradient(to left, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${Math.abs(cos) * W * 1.1 + 40}px)`} />
+          ) : null}
+        </div>
+      ) : null}
+
+      {!closed ? (
+        <div style={{ position: "absolute", left: W, top: 0, width: W, height: H }}>
+          <PageHalf index={k} side="right" frame={frame} />
+          {turning && angle < 90 ? (
+            <Shade css={`linear-gradient(to right, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${cos * W * 1.1 + 40}px)`} />
+          ) : null}
+        </div>
+      ) : null}
+
+      {closed || opening ? (
+        <div
+          style={{
+            position: "absolute",
+            left: W,
+            top: -BOARD,
+            width: W + BOARD,
+            height: H + BOARD * 2,
+            transformOrigin: "left center",
+            transformStyle: "preserve-3d",
+            transform: `translateZ(2px) rotateY(${-angle}deg)`,
+          }}
+        >
+          <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden" }}>
+            <CoverFace frame={frame} />
+            {opening ? <Shade css={`rgba(0,0,0,${0.3 * sin})`} /> : null}
+          </div>
+          {opening ? (
+            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+              <div style={{ position: "absolute", inset: 0, backgroundColor: boardColor, borderRadius: "12px 4px 4px 12px" }} />
+              <div style={{ position: "absolute", left: BOARD, top: BOARD, width: W, height: H }}>
+                <PageHalf index={1} side="left" frame={frame} />
+              </div>
+              <Shade css={`rgba(0,0,0,${0.3 * sin})`} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {turning && !opening ? (
+        <CurlPage
+          angles={angles}
+          h={H}
+          front={<PageHalf index={k - 1} side="right" frame={frame} />}
+          back={<PageHalf index={k} side="left" frame={frame} />}
+        />
+      ) : null}
+    </>
+  );
+
+  return (
+    <AbsoluteFill style={{ perspective: 2300, perspectiveOrigin: tall ? "50% 55%" : "50% 35%" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: tall ? 0 : BOOK_LEFT,
+          top: tall ? 0 : BOOK_TOP,
           width: SPREAD_W,
           height: SPREAD_H,
           transformStyle: "preserve-3d",
           opacity: intro,
-          transform: `translateY(${floatY + (1 - intro) * 40 + 2.5 * land}px) translateX(${shift}px) rotateX(${15 + 0.6 * land}deg) rotateZ(${-1 + sway}deg) scale(${1.045 * zoom * (0.94 + 0.06 * intro)})`,
+          transformOrigin: tall ? "0 0" : undefined,
+          transform: tall
+            ? `${tall.place} translateY(${floatY + (1 - intro) * 40 + 2.5 * land}px) rotateX(${12 + 0.6 * land}deg) rotateZ(${-0.6 + sway}deg) scale(${0.94 + 0.06 * intro}) ${tall.look}`
+            : `translateY(${floatY + (1 - intro) * 40 + 2.5 * land}px) translateX(${shift}px) rotateX(${15 + 0.6 * land}deg) rotateZ(${-1 + sway}deg) scale(${1.045 * zoom * (0.94 + 0.06 * intro)})`,
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            left: closed || opening ? W - 10 + (opening ? -(W - 10) * p : 0) : -20,
-            right: -20,
-            top: 10,
-            bottom: -40,
-            borderRadius: 30,
-            backgroundColor: "rgba(0,0,0,0.55)",
-            filter: "blur(26px)",
-            transform: "translateZ(-4px)",
-          }}
-        />
-        <Board side="right" />
-        <PageBlock side="right" />
-        {leftOpen ? (
-          <>
-            <Board side="left" />
-            <PageBlock side="left" />
-          </>
-        ) : null}
-
-        {leftOpen ? (
-          <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
-            <PageHalf index={turning ? k - 1 : k} side="left" frame={frame} />
-            {turning && angle > 90 ? (
-              <Shade css={`linear-gradient(to left, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${Math.abs(cos) * W * 1.1 + 40}px)`} />
-            ) : null}
-          </div>
-        ) : null}
-
-        {!closed ? (
-          <div style={{ position: "absolute", left: W, top: 0, width: W, height: H }}>
-            <PageHalf index={k} side="right" frame={frame} />
-            {turning && angle < 90 ? (
-              <Shade css={`linear-gradient(to right, rgba(0,0,0,${0.32 * sin}) 0px, rgba(0,0,0,0) ${cos * W * 1.1 + 40}px)`} />
-            ) : null}
-          </div>
-        ) : null}
-
-        {closed || opening ? (
-          <div
-            style={{
-              position: "absolute",
-              left: W,
-              top: -BOARD,
-              width: W + BOARD,
-              height: H + BOARD * 2,
-              transformOrigin: "left center",
-              transformStyle: "preserve-3d",
-              transform: `translateZ(2px) rotateY(${-angle}deg)`,
-            }}
-          >
-            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden" }}>
-              <CoverFace frame={frame} />
-              {opening ? <Shade css={`rgba(0,0,0,${0.3 * sin})`} /> : null}
-            </div>
-            {opening ? (
-              <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-                <div style={{ position: "absolute", inset: 0, backgroundColor: boardColor, borderRadius: "12px 4px 4px 12px" }} />
-                <div style={{ position: "absolute", left: BOARD, top: BOARD, width: W, height: H }}>
-                  <PageHalf index={1} side="left" frame={frame} />
-                </div>
-                <Shade css={`rgba(0,0,0,${0.3 * sin})`} />
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {turning && !opening ? (
-          <CurlPage
-            angles={angles}
-            h={H}
-            front={<PageHalf index={k - 1} side="right" frame={frame} />}
-            back={<PageHalf index={k} side="left" frame={frame} />}
-          />
-        ) : null}
+        {tall ? <div style={{ position: "absolute", left: 0, top: 0, transformStyle: "preserve-3d", zoom: SHARP }}>{parts}</div> : parts}
       </div>
     </AbsoluteFill>
   );
@@ -312,7 +351,12 @@ const BG_SCALE = 3;
 /** The current picture, enlarged and blurred behind the book (like a lamp-lit table). */
 export const Backdrop: React.FC = () => {
   const frame = useCurrentFrame();
-  const { k, turn } = useBook().tl.stateAt(frame);
+  const { width, height } = useVideoConfig();
+  const tall = useContext(TallCtx);
+  // in portrait the picture has to cover the whole height
+  const scale = tall ? height / 600 : BG_SCALE;
+  const { tl, pages } = useBook();
+  const { k, turn } = tl.stateAt(frame);
   const layers =
     k > 0 && turn < 1
       ? [
@@ -329,16 +373,19 @@ export const Backdrop: React.FC = () => {
             position: "absolute",
             left: -40 - 20 * Math.sin(frame / 200),
             top: -30,
-            width: 2000 / BG_SCALE,
-            height: 1140 / BG_SCALE,
+            width: (width + 80) / scale,
+            height: (height + 60) / scale,
             transformOrigin: "0 0",
-            transform: `scale(${BG_SCALE})`,
+            transform: `scale(${scale})`,
             opacity: l.opacity,
             filter: "blur(7px) saturate(1.1) brightness(0.62)",
             overflow: "hidden",
           }}
         >
-          <SpreadContent index={l.index} frame={frame} withText={false} />
+          {/* wide: fills this box; portrait: full size, with the middle of the action in view */}
+          <div style={tall ? { position: "absolute", left: width / scale / 2 - pages[l.index].focus.x, top: 0, width: SPREAD_W, height: SPREAD_H } : { position: "absolute", inset: 0 }}>
+            <SpreadContent index={l.index} frame={frame} withText={false} />
+          </div>
         </div>
       ))}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 35%, rgba(10,8,20,0.6) 100%)" }} />
