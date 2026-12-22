@@ -285,7 +285,7 @@ export const starPath = (x: number, y: number, r: number, n = 5, inner = 0.45) =
 };
 
 /** Backdrop in two leaves, creased in the middle like a real pop-up. */
-export const skyPanel = (w: number, h: number, colors: string[], seed: number, extra?: (g: G) => void, stars = 150) => {
+export const skyPanel = (w: number, h: number, colors: string[], seed: number, extra?: (g: G) => void, stars = 150, crease = 0.2) => {
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
     const paint = (q: G) => {
@@ -325,7 +325,7 @@ export const skyPanel = (w: number, h: number, colors: string[], seed: number, e
       box: s < 0 ? [-101, -4, 101, 104] : [0, -4, 101, 104], pivot: [0, 100], unit: w / 200, px: 7, rim: 0.7, depth: 0.07, detail: 260,
     }, paint);
     m.scale.y = h / (w / 2);
-    m.rotation.y = -s * 0.2;
+    m.rotation.y = -s * crease;
     g.add(m);
   }
   return g;
@@ -405,4 +405,38 @@ export const ridge = (w: number, h: number, prof: number[], c: [string, string],
   });
   m.scale.y = h / (w / 2);
   return m;
+};
+
+/** The sun: a ring of paper rays, a disc and a glow. Turn `rays` to let it blaze. */
+export const paperSun = (c: { rays?: string; disc?: [string, string]; core?: [string, string]; glow?: string } = {}) => {
+  const rays = cut({ box: [-100, -100, 200, 200], pivot: [0, 0], unit: 0.034, px: 2.4, rim: 1, rimColor: "#fff3c4", depth: 0.05, detail: 300, shadow: false }, (g) => {
+    let d = "";
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      const q = i % 2 ? 62 : i % 4 ? 84 : 98;
+      d += `${i ? "L" : "M"}${Math.cos(a) * q} ${Math.sin(a) * q}`;
+    }
+    layer(g, d + "Z", c.rays ?? "#ffcf6b", 0);
+  });
+  const disc = cut({ box: [-60, -60, 120, 120], pivot: [0, 0], unit: 0.034, px: 2.4, rim: 1.4, rimColor: "#fffbe0", depth: 0.06, glow: true }, (g) => {
+    layer(g, oval(0, 0, 56, 56), vgrad(g, -56, 56, ...(c.disc ?? ["#fff6c9", "#ffc04d"])), 0);
+    layer(g, oval(0, 0, 42, 42), vgrad(g, -42, 42, ...(c.core ?? ["#fffbe4", "#ffd873"])), 0);
+  });
+  disc.position.z = 0.1;
+  disc.renderOrder = 4;
+  (disc.material as THREE.Material[]).forEach((q) => (q.transparent = true));
+  const glow = halo(c.glow ?? "#ffb45a", 11, 0.32, true);
+  return { rays, disc, glow, parts: [rays, disc, glow] as THREE.Object3D[] };
+};
+
+/** Two folded wings; flap by turning children 0 and 1 about z. */
+export const bird = (color: string, s = 1) => {
+  const b = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const w = cut({ box: [0, 0, 60, 26], pivot: [2, 20], unit: 0.0105 * s, px: 1.6, rim: 1.4, shadow: false, detail: 80 }, (g) =>
+      layer(g, "M1 21 C14 2 36 0 58 10 C40 10 26 14 16 25Z", color, 0));
+    w.scale.x = side;
+    b.add(w);
+  }
+  return b;
 };

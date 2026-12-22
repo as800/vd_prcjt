@@ -7,5 +7,7 @@ soundfile
 # piper-tts
 # Indonesian narration for the NemesisAjax video (scripts/make_audio.py):
 edge-tts
-# Filters for the synthesised music and effects (scripts/make_hijrah_audio.py):
+# Filters for the synthesised music and effects (scripts/popup_audio.py):
 scipy
+# The sung call to prayer (scripts/adzan.py):
+pyworld

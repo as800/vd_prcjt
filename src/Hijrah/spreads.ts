@@ -1,150 +1,16 @@
 import * as THREE from "three";
-import { pageY } from "./book";
-import { CREAM, cut, G, halo, layer, line, oval, rnd, vgrad } from "./paper";
+import { cut, G, halo, layer, line, oval, rnd, vgrad } from "../PopUp/paper";
 import {
   blinkOr, flame, flicker, holdTorch, lightFigure, nod, person, Person, seated, walk,
-} from "./people";
+} from "../PopUp/people";
 import {
-  cloud, hanging, house, kaaba, moon, mountain, palm, ridge, rock, skyPanel, star3d, starPath,
-} from "./places";
-import { at, clamp01, ease, end, lerp, outBack, ramp, smooth, voice } from "./time";
-
-type Kind = "stand" | "box" | "hang";
-type Pop = { hinge: THREE.Group; kind: Kind; delay: number; y: number; tilt: number };
-
-export type Lamp = { pos: THREE.Vector3; color: string; power: number };
-
-/** One double page: its printed ground, the pieces that stand up from it, and how they move. */
-export abstract class Spread {
-  group = new THREE.Group();
-  private pops: Pop[] = [];
-  abstract title: string;
-  abstract ground(g: G): void;
-  abstract build(): void;
-  abstract move(t: number): void;
-  /** Lamps lit on this spread now (at most five). */
-  abstract lamps(t: number): Lamp[];
-
-  protected put<T extends THREE.Object3D>(
-    o: T, x: number, z: number,
-    p: { kind?: Kind; delay?: number; y?: number; ry?: number; tilt?: number } = {},
-  ): T {
-    const hinge = new THREE.Group();
-    const y = p.y ?? pageY(x);
-    hinge.position.set(x, y, z);
-    hinge.rotation.order = "YXZ";
-    hinge.rotation.y = p.ry ?? 0;
-    hinge.add(o);
-    this.group.add(hinge);
-    this.pops.push({
-      hinge, kind: p.kind ?? "stand", y, tilt: p.tilt ?? 0,
-      delay: p.delay ?? 0.1 + ((z + 6.5) / 13) * 0.7 + Math.abs(x) * 0.018,
-    });
-    return o;
-  }
-
-  /** A puppet that walks: it folds and leans about its own feet, not about a fixed hinge. */
-  protected walkOn(p: { root: THREE.Group; lean: THREE.Group }, tilt: number, delay: number) {
-    this.group.add(p.root);
-    this.pops.push({ hinge: p.lean, kind: "stand", y: 0, tilt, delay });
-  }
-
-  /** Pieces unfold after t0 and fold flat again after t1. */
-  fold(t: number, t0: number, t1: number) {
-    for (const p of this.pops) {
-      const up = ramp(t, t0 + p.delay, t0 + p.delay + 0.95);
-      const down = ramp(t, t1 + (0.9 - p.delay) * 0.25, t1 + 0.42 + (0.9 - p.delay) * 0.25);
-      const f = down > 0 ? 1 - down * down : up > 0 ? outBack(up) : 0;
-      p.hinge.visible = f > 0.004;
-      if (p.kind === "hang") {
-        p.hinge.position.y = p.y + (1 - (down > 0 ? 1 - down : smooth(up))) * 13;
-      } else if (p.kind === "box") {
-        p.hinge.scale.set(lerp(0.8, 1, clamp01(f)), Math.max(0.002, f), lerp(0.8, 1, clamp01(f)));
-      } else {
-        p.hinge.rotation.x = -(1 - f) * 1.45 - p.tilt * f;
-        p.hinge.scale.y = lerp(0.3, 1, clamp01(f * 1.5));
-      }
-    }
-  }
-}
-
-// ---------------------------------------------------------------- shared bits
-const speckle = (g: G, seed: number, n: number, colors: string[], a = 0.12, s = 0.9) => {
-  const r = rnd(seed);
-  g.save();
-  g.globalAlpha = a;
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = colors[Math.floor(r() * colors.length)];
-    g.fill(oval((r() - 0.5) * 21, (r() - 0.5) * 13.4, s * (0.3 + r()), s * (0.12 + r() * 0.35), (r() - 0.5) * 0.6));
-  }
-  g.restore();
-};
-
-const pebbles = (g: G, seed: number, n: number, c = "#7a5130") => {
-  const r = rnd(seed);
-  for (let i = 0; i < n; i++) {
-    const x = (r() - 0.5) * 20;
-    const y = (r() - 0.5) * 12.6;
-    const s = 0.04 + r() * 0.09;
-    g.fillStyle = "rgba(50,25,8,.25)";
-    g.fill(oval(x + 0.03, y + 0.04, s, s * 0.6));
-    g.fillStyle = c;
-    g.fill(oval(x, y, s, s * 0.6));
-  }
-};
-
-const dashedPath = (g: G, d: string, w: number, c: string, edge: string) => {
-  g.save();
-  g.lineCap = "round";
-  g.lineJoin = "round";
-  g.strokeStyle = edge;
-  g.lineWidth = w + 0.16;
-  g.globalAlpha = 0.5;
-  g.stroke(new Path2D(d));
-  g.globalAlpha = 1;
-  g.strokeStyle = c;
-  g.lineWidth = w;
-  g.stroke(new Path2D(d));
-  g.strokeStyle = "rgba(255,245,220,.4)";
-  g.lineWidth = 0.05;
-  g.setLineDash([0.22, 0.3]);
-  g.stroke(new Path2D(d));
-  g.restore();
-};
-
-const curve = (pts: [number, number][]) =>
-  new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)));
-
-const place = (o: THREE.Object3D, x: number, z: number) => {
-  o.position.set(x, pageY(x), z);
-};
-
-/** Paper puppets turn by squashing through zero width. */
-const facing = (dir: number) => (Math.abs(dir) < 0.06 ? 0.06 * (Math.sign(dir) || 1) : dir);
-
-const nightSky = ["#0b1a44", "#1d3a78", "#4a6bab"];
-const nightStars = (s: Spread & { hangStar: (x: number, y: number, z: number, k: number) => void }, l: number[][]) =>
-  l.forEach(([x, y, z, k]) => s.hangStar(x, y, z, k));
-
-abstract class NightSpread extends Spread {
-  protected swing: { o: THREE.Object3D; seed: number }[] = [];
-  hangStar(x: number, y: number, z: number, k: number) {
-    const s = hanging(star3d(k));
-    this.put(s, x, z, { kind: "hang", y, delay: 0.2 + Math.abs(x) * 0.05 });
-    this.swing.push({ o: s, seed: x * 3 + z });
-  }
-  protected hangMoon(x: number, y: number, z: number, s: number) {
-    const m = hanging(moon(s));
-    this.put(m, x, z, { kind: "hang", y, delay: 0.1 });
-    this.swing.push({ o: m, seed: 1 });
-  }
-  protected sway(t: number) {
-    for (const { o, seed } of this.swing) {
-      o.rotation.y = Math.sin(t * 0.7 + seed) * 0.35;
-      o.rotation.z = Math.sin(t * 0.9 + seed * 2) * 0.025;
-    }
-  }
-}
+  bird, cloud, hanging, house, kaaba, mountain, palm, paperSun, ridge, rock, skyPanel,
+} from "../PopUp/places";
+import {
+  curve, dashedPath, facing, Lamp, nightSky, NightSpread, nightStars, pebbles, place, speckle, Spread,
+} from "../PopUp/spread";
+import { at, clamp01, ease, end, lerp, outBack, ramp, smooth, voice } from "../PopUp/time";
+import { Verse } from "../PopUp/verse";
 
 // ---------------------------------------------------------------- 1. Makkah
 export class Makkah extends NightSpread {
@@ -814,8 +680,14 @@ const HOME: [number, number][] = [[-4.4, -0.9], [-3.4, 0.6], [-1.4, 1.5], [1.4, 
 export class Dawn extends Spread {
   title = "Menuju Madinah";
   /** tall: the verse is set in four lines for an upright picture. */
-  constructor(private tall = false) {
+  constructor(tall = false) {
     super();
+    this.verse = new Verse(
+      tall
+        ? { w: 84, h: 76, size: 7.1, lines: ["“Janganlah", "kamu bersedih,", "sesungguhnya Allah", "bersama kita.”"], top: -24, step: 12, foot: 25.5, tail: 34 }
+        : { w: 150, h: 46, size: 7.4, lines: ["“Janganlah kamu bersedih,", "sesungguhnya Allah bersama kita.”"], top: -8.6, step: 11, foot: 13.6, tail: 52 },
+      "QS. At-Taubah: 40", tall ? 0.6 : 0,
+    );
   }
   private a!: Person;
   private r!: ReturnType<typeof lightFigure>;
@@ -823,9 +695,7 @@ export class Dawn extends Spread {
   private rays!: THREE.Mesh;
   private birds: THREE.Group[] = [];
   private clouds: THREE.Group[] = [];
-  private scroll = new THREE.Group();
-  private sheet!: THREE.Mesh;
-  private rolls: THREE.Mesh[] = [];
+  private verse: Verse;
   private path = curve(HOME);
 
   ground(g: G) {
@@ -850,25 +720,9 @@ export class Dawn extends Spread {
 
   build() {
     this.put(skyPanel(19.6, 9.4, ["#3f86c6", "#86b6d8", "#f6b7a6", "#ffcf8e", "#ffe7b0"], 51, undefined, 0), 0, -6.2, { tilt: 0.08, delay: 0 });
-    const rays = cut({ box: [-100, -100, 200, 200], pivot: [0, 0], unit: 0.034, px: 2.4, rim: 1, rimColor: "#fff3c4", depth: 0.05, detail: 300, shadow: false }, (g) => {
-      let d = "";
-      for (let i = 0; i < 32; i++) {
-        const a = (i / 32) * Math.PI * 2;
-        const q = i % 2 ? 62 : i % 4 ? 84 : 98;
-        d += `${i ? "L" : "M"}${Math.cos(a) * q} ${Math.sin(a) * q}`;
-      }
-      layer(g, d + "Z", "#ffcf6b", 0);
-    });
-    const disc = cut({ box: [-60, -60, 120, 120], pivot: [0, 0], unit: 0.034, px: 2.4, rim: 1.4, rimColor: "#fffbe0", depth: 0.06, glow: true }, (g) => {
-      layer(g, oval(0, 0, 56, 56), vgrad(g, -56, 56, "#fff6c9", "#ffc04d"), 0);
-      layer(g, oval(0, 0, 42, 42), vgrad(g, -42, 42, "#fffbe4", "#ffd873"), 0);
-    });
-    disc.position.z = 0.1;
-    disc.renderOrder = 4;
-    (disc.material as THREE.Material[]).forEach((q) => (q.transparent = true));
-    const h = halo("#ffb45a", 11, 0.32, true);
+    const { rays, parts } = paperSun();
     this.rays = rays;
-    this.sun.add(rays, disc, h);
+    this.sun.add(...parts);
     this.put(this.sun, -0.6, -5.75, { delay: 0 });
     this.put(ridge(19.4, 3.0, [0.5, 0.8, 0.6, 0.7, 0.4, 0.55, 0.4, 0.7, 0.55, 0.85, 0.6], ["#a58bb4", "#8a6f9c"], 53, { jag: true }), 0, -5.35, { tilt: 0.05, delay: 0.1 });
     this.put(ridge(12, 1.7, [0.05, 0.5, 0.8, 0.5, 0.75, 0.4, 0.1], ["#f3c088", "#d99860"], 57, { stripes: true }), 3.4, -4.7, { tilt: 0.08, delay: 0.25 });
@@ -895,13 +749,7 @@ export class Dawn extends Spread {
       this.clouds.push(c);
     });
     for (let i = 0; i < 5; i++) {
-      const b = new THREE.Group();
-      for (const s of [-1, 1]) {
-        const w = cut({ box: [0, 0, 60, 26], pivot: [2, 20], unit: 0.0105, px: 1.6, rim: 1.4, shadow: false, detail: 80 }, (g) =>
-          layer(g, "M1 21 C14 2 36 0 58 10 C40 10 26 14 16 25Z", "#7a5a58", 0));
-        w.scale.x = s;
-        b.add(w);
-      }
+      const b = bird("#7a5a58");
       this.group.add(b);
       this.birds.push(b);
     }
@@ -910,56 +758,7 @@ export class Dawn extends Spread {
     this.a = person("abuBakar", { back: true });
     this.walkOn(this.a, 0.2, 0);
 
-    // The verse, on a scroll that unrolls above the book.
-    const W = this.tall ? 84 : 150;
-    const Hh = this.tall ? 76 : 46;
-    this.sheet = cut({ box: [-W / 2, -Hh / 2, W, Hh], pivot: [0, 0], unit: 0.1, px: 13, rim: 0.3, depth: 0.05, detail: 160, shadow: true }, (g) => {
-      layer(g, `M${-W / 2} ${-Hh / 2} H${W / 2} V${Hh / 2} H${-W / 2}Z`, vgrad(g, -Hh / 2, Hh / 2, "#fff8e4", "#f9eac6"), 0);
-      g.strokeStyle = "#c08a35";
-      g.lineWidth = 0.5;
-      g.strokeRect(-W / 2 + 5, -Hh / 2 + 2.6, W - 10, Hh - 5.2);
-      g.lineWidth = 0.2;
-      g.strokeRect(-W / 2 + 6.2, -Hh / 2 + 3.8, W - 12.4, Hh - 7.6);
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillStyle = "#6a3516";
-      const [size, lines, foot] = this.tall
-        ? [7.1, ["“Janganlah", "kamu bersedih,", "sesungguhnya Allah", "bersama kita.”"], 25.5] as const
-        : [7.4, ["“Janganlah kamu bersedih,", "sesungguhnya Allah bersama kita.”"], 13.6] as const;
-      g.font = `700 ${size}px 'Aref Ruqaa', 'Amiri', serif`;
-      lines.forEach((l, i) => g.fillText(l, 0, this.tall ? -24 + i * 12 : -8.6 + i * 11));
-      g.font = "500 5.2px 'Alegreya', 'Amiri', serif";
-      g.fillStyle = "#a06a24";
-      g.fillText("QS. At-Taubah: 40", 0, foot);
-      const tail = this.tall ? 34 : 52;
-      for (const s of [-1, 1]) {
-        g.fill(new Path2D(starPath(s * 25, foot - 0.2, 1.5, 8, 0.6)));
-        line(g, `M${s * 29} ${foot - 0.2} H${s * tail}`, "#c08a35", 0.35);
-      }
-    });
-    this.scroll.add(this.sheet);
-    for (const s of [-1, 1]) {
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, Hh / 10 + 0.3, 18), new THREE.MeshLambertMaterial({ color: CREAM }));
-      const knob = new THREE.MeshLambertMaterial({ color: "#b67a2c" });
-      for (const e of [-1, 1]) {
-        const k = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), knob);
-        k.position.y = e * (Hh / 20 + 0.3);
-        roll.add(k);
-      }
-      roll.castShadow = true;
-      roll.position.z = 0.1;
-      roll.userData.side = s;
-      this.scroll.add(roll);
-      this.rolls.push(roll);
-    }
-    // Drawn after every glow, so no light washes over the verse.
-    this.scroll.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
-      o.renderOrder = 9;
-      const own = (m: THREE.Material) => Object.assign(m.clone(), { transparent: true });
-      o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material);
-    });
-    this.group.add(this.scroll);
+    this.group.add(this.verse.group);
   }
 
   private step(t: number) {
@@ -1007,25 +806,12 @@ export class Dawn extends Spread {
     this.r.light(t, 0.5);
     walk(this.a, t, going, 1.8);
 
-    const u = ease(t, at("ayat") - 0.2, at("ayat") + 1.5);
-    this.scroll.visible = u > 0;
-    // The paper unrolls; the writing itself is uncovered, not stretched.
-    const w = Math.max(0.02, u);
-    this.sheet.scale.x = w;
-    const map = (this.sheet.material as THREE.MeshLambertMaterial[])[0].map as THREE.Texture;
-    map.repeat.x = w;
-    map.offset.x = (1 - w) / 2;
-    this.rolls.forEach((r) => {
-      r.position.x = r.userData.side * ((this.tall ? 4.2 : 7.5) * u + 0.18);
-      r.rotation.y = r.userData.side * u * 9;
-    });
-    this.scroll.position.set(0, lerp(1.2, 4.3, ease(t, at("ayat") - 0.4, at("ayat") + 1.0)) + Math.sin(t * 1.1) * 0.05 + (this.tall ? 0.6 : 0), 4.2);
-    this.scroll.scale.setScalar(lerp(0.5, 1, ease(t, at("ayat") - 0.2, at("ayat") + 1.0)));
+    this.verse.move(t);
   }
 
   /** The scroll turns to face the camera. */
   face(cam: THREE.Camera) {
-    this.scroll.quaternion.copy(cam.quaternion);
+    this.verse.face(cam);
   }
 
   lamps(): Lamp[] {

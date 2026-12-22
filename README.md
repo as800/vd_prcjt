@@ -54,6 +54,31 @@ npx remotion render HijrahGuaTsur out/hijrah-gua-tsur.mp4 --gl=angle
 npx remotion render HijrahGuaTsurShort out/hijrah-gua-tsur-short.mp4 --gl=angle
 ```
 
+## Bilal bin Rabah, Suara Ahad
+
+A second pop-up storybook on the same stage. The Prophet ﷺ is again only a figure of light seen from behind, or a voice; the torture is shown through faces and mood.
+
+- `BilalSuaraAhad`: the full film, 1920×1080, 4:29
+- `BilalSuaraAhadShort`: the Short, 1080×1920, 2:55
+
+`scripts/make_bilal_audio.py [panjang|short]` makes the voices, the call to prayer, music and effects, and writes the timeline that the picture follows.
+
+The call to prayer is synthesised (`scripts/adzan.py`). To use a recording of a real muezzin, put `adzan-madinah.wav` and/or `adzan-kabah.wav` (or `.mp3`) in `public/bilal/` and run the script again.
+
+```console
+npx remotion render BilalSuaraAhad out/bilal-suara-ahad.mp4 --gl=angle
+```
+
+```console
+npx remotion render BilalSuaraAhadShort out/bilal-suara-ahad-short.mp4 --gl=angle
+```
+
+### Making another pop-up story
+
+- `src/PopUp/`: the shared stage (book, page turns, paper people and places, camera, captions). A story is one `Story` object; see `src/Bilal/story.ts`.
+- `scripts/popup_audio.py`: the shared audio library (voices, timeline, instruments, effects, mix).
+- "Allah" is spelled "Alloh" in the text that the Indonesian voice reads, which gives the dark l and a of the Arabic word. Captions keep the normal spelling.
+
 ## Docs
 
 Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).

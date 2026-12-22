@@ -90,15 +90,26 @@ export const spreadTexture = (paint: (g: G) => void, no: number, title: string) 
   return texture(c, 4);
 };
 
-const coverTexture = () => {
+export type Cover = {
+  /** Cloth: middle and edge of the board, the leather of the back, and the ground of the small stars. */
+  cloth: [string, string];
+  leather: string;
+  star: string;
+  /** Picture in the arched window: x -2.9..2.9, y -5.1..1.6 (down). */
+  window: (g: G, r: () => number) => void;
+  /** Title lines: text, size, y. */
+  title: [string, number, number][];
+};
+
+const coverTexture = (o: Cover) => {
   const S = 100;
   const W = 10.8;
   const H = 13.8;
   const { c, g } = canvas(W * S, H * S);
   g.setTransform(S, 0, 0, S, (W * S) / 2, (H * S) / 2);
   const q = g.createRadialGradient(0, -1, 1, 0, 0, 9);
-  q.addColorStop(0, "#23605c");
-  q.addColorStop(1, "#0f3436");
+  q.addColorStop(0, o.cloth[0]);
+  q.addColorStop(1, o.cloth[1]);
   g.fillStyle = q;
   g.fillRect(-W / 2, -H / 2, W, H);
   const r = rnd(9);
@@ -129,7 +140,7 @@ const coverTexture = () => {
       g.restore();
     }
     g.save();
-    g.fillStyle = "#174a49";
+    g.fillStyle = o.star;
     g.beginPath();
     g.arc(x, y, s * 0.62, 0, 7);
     g.fill();
@@ -142,47 +153,19 @@ const coverTexture = () => {
   const b = H / 2 - 1.165;
   for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) star(lerp(-a, a, i / 8), s * b, 0.17);
   for (let i = 1; i < 11; i++) for (const s of [-1, 1]) star(s * a, lerp(-b, b, i / 11), 0.17);
-  // Window: a pointed arch with the mountain, the cave and a crescent.
   g.save();
   const arch = new Path2D("M-2.9 1.6 L-2.9 -2.2 C-2.9 -4 -1.3 -4.6 0 -5.1 C1.3 -4.6 2.9 -4 2.9 -2.2 L2.9 1.6 Z");
-  const sky = g.createLinearGradient(0, -5, 0, 1.6);
-  sky.addColorStop(0, "#0d2247");
-  sky.addColorStop(1, "#3f5f9c");
-  g.fillStyle = sky;
-  g.fill(arch);
   g.clip(arch);
-  g.fillStyle = "#ffe9ac";
-  for (let i = 0; i < 46; i++) {
-    g.beginPath();
-    g.arc((r() - 0.5) * 5.8, -4.9 + r() * 4.4, 0.018 + r() * 0.035, 0, 7);
-    g.fill();
-  }
-  g.beginPath();
-  g.arc(1.35, -3.0, 0.52, 0, 7);
-  g.fill();
-  g.fillStyle = "#152f5c";
-  g.beginPath();
-  g.arc(1.58, -3.12, 0.46, 0, 7);
-  g.fill();
-  const hill = (d: string, f: string) => {
-    g.fillStyle = f;
-    g.fill(new Path2D(d));
-  };
-  hill("M-3 1.6 L-3 -0.4 L-1.9 -1.2 L-1 -0.5 L0.2 -1.3 L1.4 -0.4 L3 -1 L3 1.6Z", "#2c3f74");
-  hill("M-2.6 1.6 L-1.2 -0.6 L-0.5 -1.5 L0.1 -2.3 L0.8 -1.4 L1.5 -0.7 L2.8 1.6Z", "#8a5636");
-  hill("M0.1 -2.3 L0.8 -1.4 L1.5 -0.7 L2.8 1.6 L0.9 1.6 L0.5 -0.2Z", "#5d3524");
-  hill("M-0.62 0.75 C-0.62 -0.15 -0.25 -0.45 0.05 -0.45 C0.4 -0.45 0.66 -0.1 0.66 0.75Z", "#1b0f12");
-  hill("M-0.34 0.75 C-0.34 0.2 -0.14 0 0.04 0 C0.24 0 0.4 0.25 0.4 0.75Z", "#ffd98a");
-  hill("M-3 1.6 L-3 0.9 C-1.5 0.5 1.4 1.1 3 0.7 L3 1.6Z", "#c08a4e");
+  o.window(g, r);
   g.restore();
   g.lineWidth = 0.1;
   g.stroke(arch);
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.font = `700 1.5px ${FONT_TITLE}`;
-  g.fillText("Hijrah", 0, 2.55);
-  g.font = `700 1.16px ${FONT_TITLE}`;
-  g.fillText("di Gua Tsur", 0, 3.95);
+  for (const [text, size, y] of o.title) {
+    g.font = `700 ${size}px ${FONT_TITLE}`;
+    g.fillText(text, 0, y);
+  }
   star(0, 5.0, 0.14);
   // The cover is modelled lying open, so on the closed book it is seen turned by half a circle.
   const t = texture(c, 4);
@@ -224,7 +207,7 @@ export class Book {
   private front: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
   private back: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
 
-  constructor(private pages: THREE.Texture[]) {
+  constructor(private pages: THREE.Texture[], look: Cover) {
     const page = (side: 1 | -1) => {
       const m = new THREE.Mesh(
         pageGeometry(side),
@@ -245,7 +228,7 @@ export class Book {
       edge.g.fillRect(0, i, 8, 1);
     }
     const edgeMat = new THREE.MeshLambertMaterial({ map: texture(edge.c) });
-    const leather = new THREE.MeshLambertMaterial({ color: "#143f40" });
+    const leather = new THREE.MeshLambertMaterial({ color: look.leather });
     const half = (side: 1 | -1, outside: THREE.Material) => {
       const s = new THREE.Shape();
       s.moveTo(0, -THICK);
@@ -273,7 +256,7 @@ export class Book {
       g.add(block, cover);
       return g;
     };
-    const art = new THREE.MeshLambertMaterial({ map: coverTexture() });
+    const art = new THREE.MeshLambertMaterial({ map: coverTexture(look) });
     this.leftHalf.add(half(-1, art), this.left);
     this.group.add(half(1, leather), this.right, this.leftHalf, this.sheet);
 
