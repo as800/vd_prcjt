@@ -67,3 +67,17 @@ pip install -r requirements-dubbing.txt
 ```
 
 Check the setup with `python3 .claude/skills/ai-dubbing-skill/scripts/check_setup.py`.
+
+## Blender
+
+Blender 5.2 LTS runs here as a Python module (`bpy`), without the desktop app. It needs Python 3.13:
+
+```console
+pip install -r requirements-blender.txt
+```
+
+Scripts use `import bpy` and run with `python3 your_script.py`. On a machine without a GPU, use the Cycles engine on the CPU. EEVEE also works there, but it is slow and needs the EGL libraries on Linux:
+
+```console
+apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
+```
